@@ -175,7 +175,9 @@ window.HELIX_CONFIG={
 <script>
 function startApp(ST){
 const f=n=>Math.round(n).toLocaleString('en-US'),C={'AD&EH':'--s1','B&F':'--s2','C&G':'--s3','D (#54)':'--s4'};
-const S=Object.keys(ST.EBD).map(n=>({n,ebd:ST.EBD[n],spl:0,a:0,b:0,t38:0,t51:0,g26:0,g27:0,d38:0,d51:0,ded:0,gap:0,o38:0,o51:0,y:0}));
+/* Fixed style order (Excel order). Supabase jsonb re-sorts object keys, and every figure below is mapped by position (GK/GS/GF/fa/fb...), so never derive the order from Object.keys(ST.EBD). E.BD is looked up by style name. */
+const STYLE_ORDER=['AD&EH','B&F','C&G','D (#54)'];
+const S=STYLE_ORDER.map(n=>({n,ebd:+((ST.EBD||{})[n])||0,spl:0,a:0,b:0,t38:0,t51:0,g26:0,g27:0,d38:0,d51:0,ded:0,gap:0,o38:0,o51:0,y:0}));
 S.forEach(s=>{s.fbo=s.ebd+s.a+s.b;s.g=s.g26+s.g27;s.sh=s.d38+s.d51+s.ded+s.gap;s.gp=s.spl-s.fbo});
 const T={spl:0,fbo:0,yarn:0,sy:0,sg:0,go:0};
 const DL=[];
