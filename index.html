@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HELIX · 27SS Fabric Control</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="helix-build" content="2026-12-09.02">
+<meta name="helix-build" content="2026-12-09.03">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap">
 <style>
@@ -37,7 +37,7 @@ th{text-transform:uppercase}
 .dk.ct th.tt{background:var(--nav);color:var(--onnav)}.dk.ct td.tt{background:color-mix(in srgb,var(--nav) 16%,var(--card));font-weight:700}
 .dk .gt th,.dk .gt th:first-child{text-align:center}.dk .gt th:first-child{position:sticky;left:auto}
 .gt tr.tot td{background:color-mix(in srgb,var(--ink) 10%,var(--card))}.gt tr.tot td.tt{background:color-mix(in srgb,var(--nav) 34%,var(--card))}.gt tr.nw td{background:color-mix(in srgb,var(--nav) 22%,var(--card))}
-.pod table{width:100%;border-collapse:collapse}.pod th,.pod td{border:1px solid var(--line);padding:4px 6px;font-size:13px}.pod th{background:var(--th);text-align:center}.pod td input{width:100%;min-width:70px;text-align:right;padding:5px 7px}.pod td.kg{text-align:right;min-width:80px;font-weight:600}.pod td.g{font-weight:600;white-space:nowrap;text-align:left}
+.pod table{width:100%;border-collapse:collapse}.pod th,.pod td{border:1px solid var(--line);padding:4px 6px;font-size:13px}.pod th{background:var(--th);text-align:center}.pod td input{width:100%;min-width:70px;text-align:right;padding:5px 7px}.pod td.kg{text-align:right;min-width:80px;font-weight:600}.pod td.yd{text-align:right;min-width:80px}.pod td.g{font-weight:600;white-space:nowrap;text-align:left}
 
 .gt{min-width:1200px}.gt th,.gt td{border:1px solid var(--line);padding:7px 10px}.gt th{min-width:74px;text-align:center;cursor:default;position:sticky;z-index:2;background:var(--th);color:var(--ink);white-space:normal;line-height:1.25}.gt tr.h1 th{top:0}.gt tr.h2 th{top:var(--h1,36px)}
 .gt th.gl,.gt td.gl{border-left:2px solid color-mix(in srgb,var(--mut) 60%,var(--line))}.gt td{text-align:right}.gt td.c{text-align:center}.gt td.nt{text-align:left;white-space:normal;min-width:200px;max-width:280px}.gt td.po{text-align:left;white-space:nowrap}
@@ -334,14 +334,14 @@ $('#fs').onclick=()=>{const er=t=>{$('#ae').textContent=t},sc=$('#pt2').value=='
  NEWR=pos;$('#dg').close();gp();$('#ps').textContent='Added '+po+' to '+(sc=='C'?'color greige POs':'orders out')};
 $('#dg').showModal();$('#p1').focus()}
 const tv=(t,w)=>Math.max(t[3],Math.round(t[0]*t[1]*t[2]))*w;
-function TM(r,c,lb,dl,ro){const T=r.T&&r.T[c],ts=T?T.t:[],fx=T?T.f:(+r[c]||0),ip=(k,v)=>`<td><input type="number" min="0" step="any" class="${k}" value="${v}"></td>`,
- row=(t,n)=>`<tr class="tm" data-c="${c}" data-m="${t?t[3]:0}"><td class="g">${n?'':esc(lb)}</td>${ip('tq',t?t[0]:'')}${ip('tl',t?+((t[1]-1)*100).toFixed(4):dl)}${ip('tc',t?t[2]:'')}<td class="kg">-</td>${n?'<td></td>':`<td><input type="number" min="0" step="any" class="pr" data-c="${c}" value="${r.PR&&r.PR[c]||''}"></td>`}</tr>`;
- if(ro)return`<tr class="fx" data-c="${c}" data-f="${r[c]||0}"><td class="g">${esc(lb)} · sum of colors</td><td colspan="3"></td><td class="kg">${f(r[c]||0)}</td><td></td></tr>`;
- return(ts.length?ts:[null]).map((t,n)=>row(t,n)).join('')+(fx?`<tr class="fx" data-c="${c}" data-f="${fx}"><td class="g"></td><td colspan="3" style="color:var(--mut)">Fixed value (no formula)</td><td class="kg">${f(fx)}</td><td></td></tr>`:'')}
-function tmSec(r,gs,dl,u,sub){return gs.map(([g,ls])=>`<h3 class="fg">${g}</h3><div class="pod tw"><table><thead><tr><th>Type</th><th>Garment quantity</th><th>Loss (%)</th><th>Cons</th><th>${u}</th><th>Price</th></tr></thead><tbody>${ls.map(([c,lb])=>TM(r,c,lb,dl(lb),sub&&c==4)).join('')}</tbody></table></div>`).join('')}
+function TM(r,c,lb,dl,ro,ys){const T=r.T&&r.T[c],ts=T?T.t:[],fx=T?T.f:(+r[c]||0),ip=(k,v)=>`<td><input type="number" min="0" step="any" class="${k}" value="${v}"></td>`,
+ row=(t,n)=>`<tr class="tm" data-c="${c}" data-m="${t?t[3]:0}"><td class="g">${n?'':esc(lb)}</td>${ip('tq',t?t[0]:'')}${ip('tl',t?+((t[1]-1)*100).toFixed(4):dl)}${ip('tc',t?t[2]:'')}${ys?'<td class="yd">-</td>':''}<td class="kg">-</td>${n?'<td></td>':`<td><input type="number" min="0" step="any" class="pr" data-c="${c}" value="${r.PR&&r.PR[c]||''}"></td>`}</tr>`;
+ if(ro)return`<tr class="fx" data-c="${c}" data-f="${r[c]||0}"><td class="g">${esc(lb)} · sum of colors</td><td colspan="3"></td>${ys?'<td></td>':''}<td class="kg">${f(r[c]||0)}</td><td></td></tr>`;
+ return(ts.length?ts:[null]).map((t,n)=>row(t,n)).join('')+(fx?`<tr class="fx" data-c="${c}" data-f="${fx}"><td class="g"></td><td colspan="3" style="color:var(--mut)">Fixed value (no formula)</td>${ys?'<td></td>':''}<td class="kg">${f(fx)}</td><td></td></tr>`:'')}
+function tmSec(r,gs,dl,u,sub){return gs.map(([g,ls])=>`<h3 class="fg">${g}</h3><div class="pod tw"><table><thead><tr><th>Type</th><th>Garment quantity</th><th>Loss (%)</th><th>Cons</th>${u=='Kgs'?'<th>Yds</th>':''}<th>${u}</th><th>Price</th></tr></thead><tbody>${ls.map(([c,lb])=>TM(r,c,lb,dl(lb),sub&&c==4,u=='Kgs')).join('')}</tbody></table></div>`).join('')}
 function osSec(r,cs){const R=DATA['Order Status'].rows,y=r[39]?r[39].ty=='Yarn':R.indexOf(r)<R.findIndex(x=>x[1]===''&&x[0]!==''),sub=!y&&[5,6,7,8,9].some(c=>r.T&&r.T[c]&&r.T[c].t.length);return tmSec(r,Object.keys(GR).map(g=>[g,cs.map((p,i)=>[p,i]).filter(([p,i])=>p[0]==g&&!(y&&i>=1&&i<=5)).map(([p,i])=>[4+i,p[1].replace(/\s+/g,' ')])]),lb=>/BODY/.test(lb)?1.5:2,'Kgs',sub)}
 function tmInit(cg){const calc=()=>{let t=0,b=0,rb=0;const e=[...document.querySelectorAll('#df .tm')],sub=!cg&&e.some(x=>+x.dataset.c>=5&&+x.dataset.c<=9);
- e.forEach(x=>{const c=+x.dataset.c,q=+x.querySelector('.tq').value,k=+x.querySelector('.tc').value,l=+x.querySelector('.tl').value||0,v=q>0&&k>0?tv([q,1+l/100,k,+x.dataset.m],TW(c)):0;x.querySelector('.kg').textContent=v?f(v):'-';
+ e.forEach(x=>{const c=+x.dataset.c,q=+x.querySelector('.tq').value,k=+x.querySelector('.tc').value,l=+x.querySelector('.tl').value||0,y=q>0&&k>0?Math.max(+x.dataset.m,Math.round(q*(1+l/100)*k)):0,v=y*TW(c),yc=x.querySelector('.yd');if(yc)yc.textContent=y?f(y):'-';x.querySelector('.kg').textContent=v?f(v):'-';
   if(cg)cgC(1).includes(c)?b+=v:rb+=v;else if(CT(c-4)&&!(c==4&&sub)||(sub&&c>=5&&c<=9))t+=v});
  document.querySelectorAll('#df .fx').forEach(x=>{const c=+x.dataset.c,v=+x.dataset.f;if(cg)cgC(1).includes(c)?b+=v:rb+=v;else if(CT(c-4)&&!(c==4&&sub))t+=v});
  if(cg){$('#vb').textContent=f(b);$('#vr').textContent=f(rb)}else $('#vt').textContent=f(t)};
