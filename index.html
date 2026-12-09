@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HELIX · 27SS Fabric Control</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="helix-build" content="2026-12-09.01">
+<meta name="helix-build" content="2026-12-09.02">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap">
 <style>
@@ -179,6 +179,8 @@ body.booting>nav,body.booting>main,body.booting>#nt{display:none!important}
 .pr-i b em{font-style:normal;font-weight:500;color:var(--mut);font-size:11.5px;margin-left:6px}
 .pr-i small{display:block;color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pr-pp{font-size:11.5px;border:1px solid var(--line);border-radius:7px;padding:2px 8px;white-space:nowrap;color:var(--mut);max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.pr-ed{border:0;background:none;color:var(--ind);cursor:pointer;font:inherit;font-size:11.5px;margin-left:8px;padding:0;text-decoration:underline}
+.pr-edit{display:flex;gap:6px}.pr-in{flex:1;min-width:0;padding:5px 9px;font:inherit;font-size:13px;color:var(--ink)}.pr-sv{padding:5px 11px;font-size:12.5px}
 @media(max-width:820px){.pr-stk{display:none}.pr-btn{padding:6px 12px}}
 #upd{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(8,11,16,.72);backdrop-filter:blur(4px)}
 #upd[hidden]{display:none}
@@ -885,42 +887,49 @@ function verStart(){
 
 /* ---------- who is online (heartbeat through the helix_ping RPC, see supabase/presence.sql) ---------- */
 const CID=Math.random().toString(36).slice(2)+Date.now().toString(36);
-let online=[],presOpen=false,presOff=false,lastPg='';
+let online=[],presOpen=false,presOff=false,lastPg='',editing=false;
 const nameOf=e=>String(e||'?').split('@')[0].replace(/[._-]+/g,' ').trim().replace(/\b\w/g,c=>c.toUpperCase())||'?';
 const hueOf=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h%360};
-const initials=e=>{const p=nameOf(e).split(' ').filter(Boolean);return((p[0]||'?')[0]+(p.length>1?p[p.length-1][0]:(p[0]||'')[1]||'')).toUpperCase()};
+const initials=n=>{const p=String(n).trim().split(/\s+/).filter(Boolean);return((p[0]||'?')[0]+(p.length>1?p[p.length-1][0]:(p[0]||'')[1]||'')).toUpperCase()};
 const curPage=()=>{try{return window.HELIX_PAGE?window.HELIX_PAGE():''}catch(e){return ''}};
 async function ping(){
   if(presOff||!session)return;lastPg=curPage();
   try{
     const r=await api('rpc/helix_ping',{method:'POST',body:JSON.stringify({p_client:CID,p_page:lastPg,p_state:document.hidden?'away':'active',p_build:BUILD})});
     if(r.status===404){presOff=true;const e=$('pres');if(e)e.hidden=true;return}
-    if(!r.ok)return;online=await r.json();drawPres()}catch(e){}}
+    if(!r.ok)return;online=await r.json();if(!editing)drawPres()}catch(e){}}
 function leave(){
   if(!session)return Promise.resolve();
   return fetch(CFG.SUPABASE_URL+'/rest/v1/rpc/helix_leave',{method:'POST',keepalive:true,headers:{apikey:CFG.SUPABASE_ANON_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_client:CID})}).catch(()=>{})}
 function drawPres(){
   const el=$('pres');if(!el||presOff)return;
-  const by={};online.forEach(o=>{const u=by[o.email]||(by[o.email]={email:o.email,tabs:0,active:false,seen:'',page:''});
+  const nm=u=>u.name||nameOf(u.email),by={};online.forEach(o=>{const u=by[o.email]||(by[o.email]={email:o.email,tabs:0,active:false,seen:'',page:'',name:''});if(o.display_name)u.name=o.display_name;
     u.tabs++;if(o.state==='active'){if(!u.active||o.last_seen>u.seen)u.page=o.page;u.active=true}else if(!u.active&&o.last_seen>u.seen)u.page=o.page;
     if(o.last_seen>u.seen)u.seen=o.last_seen});
-  const me=(session&&session.email)||'',us=Object.values(by).sort((a,b)=>(b.email===me)-(a.email===me)||b.active-a.active||nameOf(a.email).localeCompare(nameOf(b.email)));
+  const me=(session&&session.email)||'',us=Object.values(by).sort((a,b)=>(b.email===me)-(a.email===me)||b.active-a.active||nm(a).localeCompare(nm(b)));
   if(!us.length){el.hidden=true;return}
   el.hidden=false;
-  const av=(u,x)=>'<span class="pr-av'+(x||'')+'" style="--h:'+hueOf(u.email)+'">'+esc(initials(u.email))+'</span>',
+  const av=(u,x)=>'<span class="pr-av'+(x||'')+'" style="--h:'+hueOf(u.email)+'">'+esc(initials(nm(u)))+'</span>',
     vis=us.slice(0,4),more=us.length-vis.length;
   el.innerHTML='<button class="pr-btn" type="button" aria-haspopup="true" aria-expanded="'+presOpen+'" title="Who is online">'
     +'<span class="pr-stk">'+vis.map(u=>av(u)).join('')+(more>0?'<span class="pr-av pr-mo">+'+more+'</span>':'')+'</span>'
     +'<span class="pr-n"><i></i>'+us.length+' online</span></button>'
     +'<div class="pr-pop" role="dialog" aria-label="Users online"'+(presOpen?'':' hidden')+'><div class="pr-ph"><b>Online now</b><span>'+us.length+(us.length===1?' person':' people')+'</span></div>'
-    +us.map(u=>'<div class="pr-u'+(u.active?'':' pr-aw')+'">'+av(u)+'<div class="pr-i"><b>'+esc(nameOf(u.email))+(u.email===me?'<em>You</em>':'')+'</b><small>'+esc(u.email)+(u.tabs>1?' · '+u.tabs+' tabs':'')+'</small></div>'
+    +us.map(u=>'<div class="pr-u'+(u.active?'':' pr-aw')+'">'+av(u)+'<div class="pr-i">'+(u.email===me&&editing?'<div class="pr-edit"><input class="pr-in" id="prn" maxlength="30" placeholder="Your name" aria-label="Display name" value="'+esc(u.name)+'"><button class="btn p pr-sv" type="button">Save</button></div>':'<b>'+esc(nm(u))+(u.email===me?'<em>You</em><button class="pr-ed" type="button">Edit name</button>':'')+'</b>')+'<small>'+esc(u.email)+(u.tabs>1?' · '+u.tabs+' tabs':'')+'</small></div>'
       +(u.active&&u.page?'<span class="pr-pp" title="Current page">'+esc(u.page)+'</span>':'<span class="pr-pp">'+(u.active?'Active':'Away')+'</span>')+'</div>').join('')
     +'</div>';
-  el.querySelector('.pr-btn').onclick=e=>{e.stopPropagation();presOpen=!presOpen;drawPres()}}
+  el.querySelector('.pr-btn').onclick=e=>{e.stopPropagation();presOpen=!presOpen;if(!presOpen)editing=false;drawPres()};
+  const ed=el.querySelector('.pr-ed');if(ed)ed.onclick=e=>{e.stopPropagation();editing=true;drawPres();const i=$('prn');if(i){i.focus();i.select()}};
+  const inp=$('prn');if(inp){
+    const save=async()=>{const v=inp.value.trim();editing=false;
+      try{const r=await api('rpc/helix_set_name',{method:'POST',body:JSON.stringify({p_name:v})});if(!r.ok)alert('Could not save the name. Run supabase/presence-names.sql in Supabase first.')}catch(e){}
+      ping()};
+    inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}else if(e.key==='Escape'){e.stopPropagation();editing=false;drawPres()}};
+    el.querySelector('.pr-sv').onclick=save}}
 function presStart(){
   if(presStart.done)return;presStart.done=1;
-  document.addEventListener('click',e=>{if(presOpen&&!e.target.closest('#pres')){presOpen=false;drawPres()}});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&presOpen){presOpen=false;drawPres()}});
+  document.addEventListener('click',e=>{if(presOpen&&!e.target.closest('#pres')){presOpen=false;editing=false;drawPres()}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&presOpen){presOpen=false;editing=false;drawPres()}});
   document.addEventListener('visibilitychange',ping);
   window.addEventListener('pagehide',leave);
   ping();setInterval(ping,20000);
