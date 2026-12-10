@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HELIX · 27SS Fabric Control</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="helix-build" content="2026-12-10.02">
+<meta name="helix-build" content="2026-12-10.03">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap">
 <style>
@@ -243,7 +243,7 @@ function gp(){const k=page,d=DATA[k],os=k=='Order Status',nc=os?25:23,cs=d.cols.
  const tb=(t,sub,gr,lf,body)=>`<div class="card blk dk" style="margin-top:14px"><h2>${t}</h2><div class="tw gv"><table class="gt" style="min-width:900px"><thead><tr class="h1">${gr.map(([g,n])=>`<th class="${g?'gl':''}${g=='TOTAL'?' tt':''}" colspan="${n}"${g=='Fabric PO'||g=='TOTAL'?' rowspan="2"':''} style="${AC[g]&&g!='TOTAL'?'box-shadow:inset 0 3px var('+AC[g]+')':''}">${g}</th>`).join('')}</tr><tr class="h2">${lf.map((x,i)=>x?`<th>${esc(x).replace(' (','<br>(')}</th>`:'').join('')}</tr></thead><tbody>${body}</tbody></table></div></div>`;
  let ex='';if(os){const gr=[['Fabric PO',1],['SOLID',6],['HTR',3],['HTR LIKE',3],['TOTAL',1]],lf=['',...SDH.map(x=>x.replace(/\s+/g,' ')),''],
   row=(r,c,dc,tot)=>`<tr${tot?' class="tot"':''}><td class="po">${esc(r[0])}</td>${r.slice(1,14).map((v,i)=>`<td class="${v===0||v===''?'z':''}${i==12?' tt':''}">${v===''?'':nm(v,dc)}</td>`).join('')}</tr>`;
-  ex=tb('Stock detail','',gr,lf,SDT.map((r,i)=>row(r,0,0,i==14)).join(''))+pdT(k)}else ex=pdT(k);
+  ex=tb('Stock detail','',gr,lf,SDT.map((r,i)=>row(r,0,0,i==14)).join(''))}
  $('#pt').textContent=page;$('#ps').textContent='27SS season · Fabric & order control';$('#act').innerHTML='<button class="btn p" id="apo">Add PO</button>';$('#apo').onclick=()=>os?addPO():cgAdd();$('#v').onclick=e=>{const tr=e.target.closest('tr[data-ri]');if(tr)os?poView(+tr.dataset.ri):cgView(+tr.dataset.ri)};
  $('#v').innerHTML=`<div class="card blk dk"><div class="tw gv"><table class="gt"><thead>${h1}${h2}</thead><tbody>${b}</tbody></table></div></div>`+ex;document.querySelectorAll('.gt').forEach(t=>t.style.setProperty('--h1',t.querySelector('tr.h1').offsetHeight+'px'));const ne=$('#nwr');if(ne)ne.scrollIntoView({block:'center'});NEWR=-1}
 
@@ -572,7 +572,7 @@ let tab,fl={},so=null,vw='table',pg=0;
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'),lab=k=>k.split('::')[1]||k,nm=c=>c[0].split(' · '),
 fx=v=>Number.isInteger(v)||Math.abs(v)>=1000?f(v):String(+v.toFixed(3)),cell=(v,t,n)=>v===''?'':t=='n'&&typeof v=='number'?(/ppid|plan number|plan id/i.test(n||'')?String(v):fx(v)):esc(typeof v=='string'&&/^\d{4}-\d\d-\d\d \d\d:\d\d/.test(v)?v.slice(0,10):v);
 function pick(k){const d=DATA[k],o=[];d.cols.forEach((c,i)=>{if(c[1]!='t')return;const s=new Set(d.rows.map(r=>r[i]).filter(x=>x!==''));if(s.size>1&&s.size<=25)o.push([i,/business unit|phase|item$|status|season|style|type|color|vendor|factory/i.test(c[0])?0:1])});return o.sort((a,b)=>a[1]-b[1]).slice(0,7).map(x=>x[0])}
-function flt(){const d=DATA[tab],t=q.toLowerCase();const r=d.rows.map((x,i)=>i).filter(i=>{const x=d.rows[i];for(const c in fl)if(fl[c].size&&!fl[c].has(String(x[c])))return false;return!t||x.some(v=>String(v).toLowerCase().includes(t))});if(so)r.sort((a,b)=>{const u=d.rows[a][so[0]],v=d.rows[b][so[0]];return(u===''?1:v===''?-1:u>v?so[1]:u<v?-so[1]:0)});else if(/ Summary$/.test(page))r.reverse();return r}
+function flt(){const d=DATA[tab],t=q.toLowerCase();const r=d.rows.map((x,i)=>i).filter(i=>{const x=d.rows[i];for(const c in fl)if(fl[c].size&&!fl[c].has(String(x[c])))return false;return!t||x.some(v=>String(v).toLowerCase().includes(t))});if(so)r.sort((a,b)=>{const u=d.rows[a][so[0]],v=d.rows[b][so[0]];return(u===''?1:v===''?-1:u>v?so[1]:u<v?-so[1]:0)});else if(/ Summary$/.test(page))r.reverse();else if(page=='Profit Card')r.reverse().sort((a,b)=>String(d.rows[b][0]).localeCompare(String(d.rows[a][0])));return r}
 function sheet(){const ks=PG[page];if(!ks.includes(tab))tab=ks[0];fl={};so=null;pg=0;const d=DATA[tab];
  $('#pt').textContent=page;$('#ps').textContent='27SS season · Fabric & order control';
  $('#act').innerHTML=`<input id="sq" type="search" placeholder="Search all columns" value="${esc(q)}"><button class="btn" id="vw">${vw=='table'?'Card view':'Table view'}</button><button class="btn p" id="add">${UP[page]?'Upload file':/ Summary$/.test(page)?'Add PPID':'Add row'}</button>`;
@@ -588,7 +588,7 @@ function draw(){const d=DATA[tab],ix=flt(),n=ix.length,np=Math.ceil(n/50)||1;if(
    h+=`<div class="reg">${G.map(([g,l])=>{const a=l.filter(u=>m[u]!=null),t=a.reduce((s,u)=>s+m[u],0);return`<div class="card"><h3>${g}<span class="rt">${a.length?f(t):''}</span></h3><div class="bu">${a.map(u=>`<span title="${u}">${FLG[u]?`<i class="fl">${FLG[u]}</i>`:''}<b>${CTRY[u]||u}</b>${f(m[u])}</span>`).join('')||'<small>No rows</small>'}</div></div>`}).join('')}</div><p class="note">By business unit · ${qi>=0?'sum of '+esc(d.ql||nm(d.cols[qi]).pop()):'row count'}</p>`}
  const pr=ix.slice(pg*50,pg*50+50);
  if(!n)h+='<div class="card empty"><h2>No rows match</h2><p>Reset the filters or clear the search.</p></div>';
- else if(vw=='table')h+=`<div class="card blk"><div class="tw tall${d.ctr?' ctr':''}"><table><thead><tr>${d.cols.map((c,i)=>{const p=nm(c),g=p.slice(0,-1).join(' · '),l=p.pop();return`<th data-s="${i}"${d.qc&&d.qc.includes(i)?' class="qc'+(d.qt==i?' qt':'')+'"':''}>${g?`<small>${esc(g)}</small>`:''}${esc(l)}${so&&so[0]==i?(so[1]>0?' ▲':' ▼'):''}</th>`}).join('')}</tr></thead><tbody>${pr.map(r=>`<tr data-r="${r}">${d.cols.map((c,i)=>`<td${d.qc&&d.qc.includes(i)?' class="qc'+(d.qt==i?' qt':'')+'"':''}${c[1]=='t'?' style="text-align:center"':''}>${d.qc&&d.qc.includes(i)&&d.rows[r][i]===0?'-':cell(d.rows[r][i],c[1],c[0])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+ else if(vw=='table')h+=`<div class="card blk"><div class="tw tall${d.ctr||page=='Profit Card'?' ctr':''}"><table><thead><tr>${d.cols.map((c,i)=>{const p=nm(c),g=p.slice(0,-1).join(' · '),l=p.pop();return`<th data-s="${i}"${d.qc&&d.qc.includes(i)?' class="qc'+(d.qt==i?' qt':'')+'"':''}>${g?`<small>${esc(g)}</small>`:''}${esc(l)}${so&&so[0]==i?(so[1]>0?' ▲':' ▼'):''}</th>`}).join('')}</tr></thead><tbody>${pr.map(r=>`<tr data-r="${r}">${d.cols.map((c,i)=>`<td${d.qc&&d.qc.includes(i)?' class="qc'+(d.qt==i?' qt':'')+'"':''}${c[1]=='t'?' style="text-align:center"':''}>${d.qc&&d.qc.includes(i)&&d.rows[r][i]===0?'-':cell(d.rows[r][i],c[1],c[0])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
  else{const ti=d.cols.map((c,i)=>i).filter(i=>d.cols[i][1]=='t'),ni=d.cols.map((c,i)=>i).filter(i=>d.cols[i][1]=='n');
   h+=`<div class="grid g4">${pr.map(r=>{const x=d.rows[r],a=ti.filter(i=>x[i]!=='');return`<div class="card oc" tabindex=0 data-r="${r}"><div class="t"><b>${esc(a.length?x[a[0]]:'Row '+(r+1))}</b><small>#${/ Summary$/.test(page)?d.rows.length-r:r+1}</small></div><small>${esc(a.slice(1,3).map(i=>x[i]).join(' · '))}</small>${ni.filter(i=>x[i]!=='').slice(0,4).map(i=>`<div class="row"><span>${esc(nm(d.cols[i]).slice(-2).join(' · '))}</span><span>${cell(x[i],'n')}</span></div>`).join('')}</div>`}).join('')}</div>`}
  if(n>50)h+=`<div class="pager"><button class="btn" data-pg="-1" ${pg?'':'disabled'}>Previous</button><span>Page ${pg+1} of ${np} · ${f(n)} rows</span><button class="btn" data-pg="1" ${pg<np-1?'':'disabled'}>Next</button></div>`;
@@ -600,7 +600,7 @@ const m7=v=>{const d=/^\d{4}-\d\d-\d\d/.exec(v||'');if(!d)return'';const t=new D
  dm=v=>{const d=/^\d{4}-(\d\d)-(\d\d)/.exec(v);return d?d[2]+'-'+'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[d[1]-1]:String(v)};
 /* Same lookup rules as the Excel "Summary" macro. Only values whose raw row is found are returned. */
 function lookT(key,p){const tb=F('TBO',26,p);if(!tb.length)return null;const sh=key.slice(0,4),x=tb[0],sp=F('SPL',16,p)[0]||[],y=F('PO',24,p)[0]||F('PO',0,sp[39])[0],ps=y?y[0]:'',
-  pf=F('Profit Card::'+sh,1,x[0])[0],sc=F('Sub Contract::'+sh,1,ps)[0],pp=F('Post Process::'+sh,1,ps),m={},
+  pf=F('Profit Card::'+sh,1,x[0]).sort((a,b)=>String(b[0]).localeCompare(String(a[0])))[0],sc=F('Sub Contract::'+sh,1,ps)[0],pp=F('Post Process::'+sh,1,ps),m={},
   set=(g,o)=>{for(const k in o)m[g+' · '+k]=o[k]===undefined?'':o[k]};
  const smp=sp[4]||x[29],bu=String(sp[5]||x[5]||'').replace(/^(UQ|FR)/,''),phs=ph(x[16],sp[15]?'['+sp[15]+']':'');if(smp)m['AX · SAMPLE CODE']=smp;if(bu)m['AX · BUSINESS UNIT']=bu;
  m['TBO']=x[0];if(phs)m['TBO · PHASE']=phs;set('TBO',{'REVISION':x[1],'REVISED DATE':x[8],'ANSWERED STATUS':x[10],'EX-FAC':m7(x[31]),'CONTRACTED ETD':x[31],'ETA WH':x[32]});
@@ -615,7 +615,7 @@ function lookT(key,p){const tb=F('TBO',26,p);if(!tb.length)return null;const sh=
 function buildT(key,p,st,sl){const m=lookT(key,p);if(!m)return null;m['AX · STYLE #']=st;m['AX · SALES #']=sl;m['AX · PPID']=+p;if(!m['PO'])m['PO']='';
  return DATA[key+'::TBO / PO'].cols.map(c=>c[0] in m?m[c[0]]:'')}
 /* Re-read raw sheets into both Summary sheets. Style #, Sales # and the cost columns are kept. Returns number of rows changed. */
-function syncSum(){let n=0;for(const key of['H038 Summary','H051 Summary']){
+function syncSum(){let n=0;for(const sh of['H038','H051']){const d=DATA['Profit Card::'+sh];if(d)d.rows.forEach(r=>{if(r[1]&&!r[5])r[5]=styleOf(sh,r[1])})}for(const key of['H038 Summary','H051 Summary']){
  const fd=DATA[key+'::FBO'],td=DATA[key+'::TBO / PO'];
  if(fd)fd.rows.forEach(r=>{const v=buildF(key,String(r[2]));if(!v)return;let ch=0;v.forEach((x,i)=>{if(String(r[i])!==String(x)){r[i]=x;ch=1}});n+=ch});
  if(!td)continue;const C={};td.cols.forEach((c,i)=>C[c[0]]=i);
@@ -647,12 +647,23 @@ function addSum(msg,v){v=v||{};const t=v.t||(/FBO$/.test(tab)?'FBO':'TBO / PO');
   if(fr.length)put(page+'::FBO',2,fr);if(tr.length)put(page+'::TBO / PO',3,tr);
   $('#dg').close();tab=page+'::'+tt;sheet();$('#ps').textContent='Added '+ids.length+' PPID to '+tt};
  $('#dg').showModal();$('#as').focus()}
-function edit(r){if(r==null&&/ Summary$/.test(page))return addSum();const d=DATA[tab],x=r==null?d.cols.map(()=>''):d.rows[r];$('#dg').className='wide';const lk=/ Summary$/.test(page),ro=lk&&/::FBO$/.test(tab),can=c=>!lk||(!ro&&(c[0]=='AX · STYLE #'||c[0]=='AX · SALES #'));$('#dt').textContent=r==null?'Add row':(ro?'View row ':'Edit row ')+(lk?d.rows.length-r:r+1);
+const styleOf=(sh,t)=>{const d=DATA[sh+' Summary::TBO / PO'];if(!d||!t)return'';const a=d.cols.findIndex(c=>c[0]=='TBO'),b=d.cols.findIndex(c=>c[0]=='AX · STYLE #'),r=d.rows.find(r=>r[a]==t);return r?r[b]:''},
+ pcDrop=(k,t)=>{const d=DATA[k.slice(-4)+' Summary::TBO / PO'];if(!d||!t)return;const a=d.cols.findIndex(c=>c[0]=='TBO');d.rows.filter(r=>r[a]==t).forEach(r=>d.cols.forEach((c,i)=>{if(/^PROFIT CARD · /.test(c[0]))r[i]=''}))};
+function addPC(){const key=tab,sh=key.slice(-4),d=DATA[key];$('#dg').className='wide';$('#dt').textContent='Add row · '+sh;$('#df').onclick=null;$('#df').oninput=null;
+ $('#df').innerHTML=`<div class="ff"><label>Profit #<input id="c1"></label><label>Status<input id="c3" list="cl"><datalist id="cl">${[...new Set(d.rows.map(r=>r[2]).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('')}</datalist></label><label>Approval date<input id="c4" type="date"></label><label>Pool change date<input id="c5" type="date"></label></div><label>TBO (one or many, separated by new line, space or comma)<textarea id="c2" rows="6"></textarea></label><label>Style # (leave empty to fill from Summary · required when there is no TBO)<input id="c6"></label><p id="ae" role="alert" style="color:var(--bad);margin:10px 0 0;min-height:1.4em"></p><div class="fa"><span style="flex:1"></span><button class="btn" id="fc" type="button">Cancel</button><button class="btn p" id="fs" type="button">Save changes</button></div>`;
+ $('#fc').onclick=()=>$('#dg').close();
+ $('#fs').onclick=()=>{const v=i=>$('#c'+i).value.trim(),er=t=>{$('#ae').textContent=t},no=v(1),st=v(6),ids=[...new Set(v(2).split(/[\s,;]+/).filter(Boolean))];
+  if(!no)return er('Enter Profit #.');if(!ids.length&&!st)return er('Enter at least one TBO, or a Style # if there is no TBO.');
+  const du=(ids.length?ids:['']).filter(t=>d.rows.some(r=>r[0]==no&&r[1]==t&&(t||r[5]==st)));if(du.length)return er('Already exists under '+no+': '+(du.filter(Boolean).join(', ')||st)+'.');
+  const rows=(ids.length?ids:['']).map(t=>[no,t,v(3),v(4),v(5),st||styleOf(sh,t)]),nf=rows.filter(r=>!r[5]).length;
+  d.rows.push(...rows.reverse());syncSum();$('#dg').close();so=null;pg=0;sheet();$('#ps').textContent='Added '+rows.length+' row(s)'+(nf?' · '+nf+' TBO not in Summary yet, Style # will fill in later':'')};
+ $('#dg').showModal();$('#c1').focus()}
+function edit(r){if(r==null&&/ Summary$/.test(page))return addSum();if(r==null&&page=='Profit Card')return addPC();const d=DATA[tab],x=r==null?d.cols.map(()=>''):d.rows[r];$('#dg').className='wide';const lk=/ Summary$/.test(page),ro=lk&&/::FBO$/.test(tab),can=c=>!lk||(!ro&&(c[0]=='AX · STYLE #'||c[0]=='AX · SALES #'));$('#dt').textContent=r==null?'Add row':(ro?'View row ':'Edit row ')+(lk?d.rows.length-r:r+1);
  let g='',h='';d.cols.forEach((c,i)=>{const p=nm(c),gr=p.slice(0,-1).join(' · '),l=p.pop();if(gr!=g){g=gr;h+=`<h4 class="fg">${esc(g)}</h4>`}h+=`<label>${esc(l)}<input data-c="${i}" type="${c[1]=='n'?'number':'text'}" step="any" value="${esc(x[i])}"${can(c)?'':' readonly tabindex="-1"'}></label>`});
  $('#df').innerHTML=`<div class="ff">${h}</div><div class="fa">${r!=null?'<button class="btn" id="fd" style="color:var(--bad)">Delete row</button>':''}<span style="flex:1"></span><button class="btn" id="fc">${ro?'Close':'Cancel'}</button>${ro?'':'<button class="btn p" id="fs">Save changes</button>'}</div>`;
  $('#fc').onclick=()=>$('#dg').close();
- if(r!=null)$('#fd').onclick=e=>{if(!e.target.dataset.s){e.target.dataset.s=1;e.target.textContent='Confirm delete';return}d.rows.splice(r,1);syncSum();$('#dg').close();fbar();draw()};
- if(!ro)$('#fs').onclick=()=>{const v=d.cols.map((c,i)=>{if(!can(c))return x[i];const t=document.querySelector(`#df [data-c="${i}"]`).value;return c[1]=='n'?(t===''?'':+t):t});r==null?d.rows.unshift(v):d.rows[r]=v;syncSum();$('#dg').close();fbar();draw()};$('#dg').showModal()}
+ if(r!=null)$('#fd').onclick=e=>{if(!e.target.dataset.s){e.target.dataset.s=1;e.target.textContent='Confirm delete';return}if(page=='Profit Card')pcDrop(tab,x[1]);d.rows.splice(r,1);syncSum();$('#dg').close();fbar();draw()};
+ if(!ro)$('#fs').onclick=()=>{const v=d.cols.map((c,i)=>{if(!can(c))return x[i];const t=document.querySelector(`#df [data-c="${i}"]`).value;return c[1]=='n'?(t===''?'':+t):t});if(page=='Profit Card')pcDrop(tab,x[1]);r==null?d.rows.unshift(v):d.rows[r]=v;syncSum();$('#dg').close();fbar();draw()};$('#dg').showModal()}
 document.addEventListener('click',e=>{const t=e.target,a=t.closest('nav a');if(a){go(a.dataset.p);return}
  document.querySelectorAll('.sl[open]').forEach(x=>{if(!x.contains(t))x.open=false});
  const ub=t.closest('[data-u]');if(ub){cu=+ub.dataset.u;cb();return}
