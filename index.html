@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HELIX · 27SS Fabric Control</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="helix-build" content="2026-12-10.03">
+<meta name="helix-build" content="2026-12-10.04">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap">
 <style>
@@ -224,7 +224,7 @@ function nav(){$('#nav').innerHTML='<div class="logo"><img src="data:image/png;b
 const FMD=ST.FMD;for(const k in FMD)for(const ri in FMD[k])DATA[k].rows[ri].T=FMD[k][ri];const PRD=ST.PRD;for(const k in PRD)for(const ri in PRD[k])DATA[k].rows[ri].PR=PRD[k][ri];delete DATA['Price'];let TW=()=>1;
 const SDT=DATA['Order Status'].rows.slice(1,16).map(r=>r.slice(25,39)),SDH=DATA['Order Status'].rows[0].slice(26,38);let NEWR=-1;
 const RED=ST.RED;
-function gp(){const k=page,d=DATA[k],os=k=='Order Status',nc=os?25:23,cs=d.cols.slice(0,nc),RS=new Set((RED[k]||[]).map(x=>x[0]+'_'+x[1])),
+function gp(){recalc();const k=page,d=DATA[k],os=k=='Order Status',nc=os?25:23,cs=d.cols.slice(0,nc),RS=new Set((RED[k]||[]).map(x=>x[0]+'_'+x[1])),
  L=cs.map(c=>{const p=c[0].split(' · ');return{g:p[0],l:p.slice(1).join(' · ').replace(/\s+/g,' '),t:c[1]}}),ax=L.filter(x=>x.g=='AX').length,
  V=L.map((x,i)=>i).filter(i=>!(os&&i>=5&&i<=9)),G=[];V.forEach(i=>{const x=L[i],g=G[G.length-1];if(g&&g[0]==x.g)g[1]++;else G.push([x.g,1,i])});const gs=new Set(G.map(g=>g[2])),
  AC={SOLID:'--s1',HTR:'--s2','HTR LIKE':'--s4',TOTAL:'--nav'},ti=L.findIndex(x=>x.g=='TOTAL'),
@@ -474,7 +474,34 @@ function pView(i){const x=i==null?null:SPD[i],nm=PCL.flatMap(([g,l])=>l.map(y=>g
 
 
 function go(p){if(p[0]=='_')return;page=p;q=sf='';$('#nav').classList.remove('open');render()}
-function render(){nav();const a=$('#act');a.innerHTML='';
+/* ===== AUTO RECALC — mirrors the agreed Excel logic. Detail rows -> totals/stock/balance, summed top to bottom (no date FIFO). Idempotent: runs on load and after every add/edit/delete. ===== */
+const RC_SUM=(R,a,b,fn)=>{let s=0;for(let i=a;i<b;i++)if(R[i][1]!==''&&R[i][1]!=null)s+=fn(R[i])||0;return s};
+function cgRecalc(){const R=DATA['Color Greige'].rows,ix=n=>R.findIndex(r=>r[0]==n),
+ iC=ix('TOTAL COLOR (YDS)'),iCP=ix('TOTAL COLOR (PCS)'),iO=ix('TOTAL ORDER (YDS)'),iOP=ix('TOTAL ORDER (PCS)'),iTr=ix('26FW STOCK TRANSFER (YDS)'),iSY=ix('27SS STOCK COLOR GREIGE (YDS)'),iSP=ix('27SS STOCK COLOR GREIGE (PCS) (STANDARD RATIO)'),iB=ix('BALANCE (PCS)'),iR=ix('CONS * LOSS');
+ if([iC,iCP,iO,iOP,iTr,iSY,iSP,iB,iR].some(i=>i<0))return;
+ const body=c=>cgC(1).includes(c),cons=c=>body(c)?(c>=9&&c<=11?1.18:1.1):0.13,loss=c=>body(c)?1.015:1.02,pr=()=>iC; // 1.18 for #01 58/63/64 (agreed)
+ for(let c=3;c<=16;c++){
+  const cy=RC_SUM(R,0,iC,r=>+r[c]),cp=RC_SUM(R,0,iC,r=>tq(r,c)),oy=RC_SUM(R,iCP+1,iO,r=>+r[c]),op=RC_SUM(R,iCP+1,iO,r=>tq(r,c)),tr=+R[iTr][c]||0;
+  R[iC][c]=cy;R[iCP][c]=cp;R[iO][c]=oy;R[iOP][c]=op;
+  const st=cy-oy-tr;R[iSY][c]=st;R[iSP][c]=(st+tr)/cons(c)/loss(c);R[iB][c]=cp-op;R[iR][c]=R[iB][c]?st/R[iB][c]:0}
+ for(const i of[iC,iCP,iO,iOP,iTr,iSY,iSP,iB]){R[i][17]=cgC(1).reduce((x,c)=>x+(+R[i][c]||0),0);R[i][18]=cgC(0).reduce((x,c)=>x+(+R[i][c]||0),0)}
+ for(let i=0;i<iC;i++)if(R[i][1]!==''){R[i][17]=cgC(1).reduce((x,c)=>x+(+R[i][c]||0),0);R[i][18]=cgC(0).reduce((x,c)=>x+(+R[i][c]||0),0)}
+ for(let i=iCP+1;i<iO;i++)if(R[i][1]!==''){R[i][17]=cgC(1).reduce((x,c)=>x+(+R[i][c]||0),0);R[i][18]=cgC(0).reduce((x,c)=>x+(+R[i][c]||0),0)}}
+function osRecalc(){const R=DATA['Order Status'].rows,ix=n=>R.findIndex(r=>r[0]==n),
+ iY=ix('TOTAL GREIGE YARN (KGS)'),iYP=ix('TOTAL GREIGE YARN (PCS)'),iS=ix('27SS STOCK COLOR GREIGE'),iT=ix('26FW TRANSFER USAGE'),iO=ix('TOTAL ORDER (KGS)'),iOP=ix('TOTAL ORDER (PCS)'),iB=ix('BALANCE (KGS)'),iBP=ix('BALANCE (PCS)'),
+ CG=DATA['Color Greige'].rows,g=n=>CG.find(r=>r[0]==n),cb=g('BALANCE (PCS)'),cr=g('CONS * LOSS');
+ if([iY,iYP,iS,iT,iO,iOP,iB,iBP].some(i=>i<0)||!cb||!cr)return;
+ const TRP=[63412,0,0,0,0,0,0,0,22463,136524,0,0,0,0,0,0,0],MP={0:[3,5,13,15],6:[9],8:[11],9:[4,6,12,14,16],11:[7],12:[8]},ship0=R.findIndex((r,i)=>i>iYP&&r[1]!==''&&r[1]!=null);
+ let sk=Array(17).fill(0),sq=Array(17).fill(0);for(const j in MP){sq[j]=MP[j].reduce((x,c)=>x+(+cb[c]||0),0);sk[j]=MP[j].reduce((x,c)=>x+Math.round((+cb[c]||0)*(+cr[c]||0)),0)*AF[j]}
+ const S=R[iS];for(let j=0;j<17;j++)S[4+j]=sk[j];S[21]=sk.reduce((x,v,j)=>x+(CT(j)?v:0),0);
+ for(let i=0;i<R.length;i++){const r=R[i];if(r[1]!==''&&r[1]!=null&&i!=iS&&i!=iT)r[21]=Array.from({length:17},(_,j)=>CT(j)?+r[4+j]||0:0).reduce((a,b)=>a+b,0)}
+ S[21]=sk.reduce((x,v,j)=>x+(CT(j)?v:0),0);
+ for(let j=0;j<17;j++){if(j>=1&&j<=5)continue;const c=4+j,yk=RC_SUM(R,0,iY,r=>+r[c]),yq=RC_SUM(R,0,iY,r=>tq(r,c)),ok=RC_SUM(R,ship0,iS,r=>+r[c])+sk[j],oq=RC_SUM(R,ship0,iS,r=>tq(r,c))+sq[j],tk=+R[iT][c]||0,tp=tq(R[iT],c)||TRP[j];
+  R[iY][c]=yk;R[iYP][c]=yq;R[iO][c]=ok;R[iOP][c]=oq;R[iB][c]=yk-(ok-tk);R[iBP][c]=yq-(oq-tp)}
+ for(const i of[iY,iO,iB])R[i][21]=Array.from({length:17},(_,j)=>CT(j)?+R[i][4+j]||0:0).reduce((a,b)=>a+b,0);for(const i of[iYP,iBP])R[i][21]=[0,6,7,8,11,14].reduce((a,j)=>a+(+R[i][4+j]||0),0);R[iOP][21]=Array.from({length:17},(_,j)=>CT(j)?+R[iOP][4+j]||0:0).reduce((a,b)=>a+b,0)}
+function recalc(){cgRecalc();osRecalc()}
+
+function render(){recalc();nav();const a=$('#act');a.innerHTML='';
  if(page=='Dashboard')dash();else if(CBP[page])cb();else if(page=='Fabric Balance')fb();else if(page=='Price')price();else if(page=='Order Status'||page=='Color Greige')gp();else if(page=='Shipment')shPage();else if(PG[page])sheet();else{$('#pt').textContent=page;$('#ps').textContent='';$('#v').innerHTML=`<div class="card empty"><h2>${page} is next in the port</h2><p>This page keeps the same data and actions as the Excel sheet. Layout follows the cards on Dashboard and Order Status.</p></div>`}}
 const Y={"AD&EH":[0,0],"B&F":[0,0],"C&G":[0,0],"D (#54)":[0,0]},z=v=>v?f(v):'-';
 const ICO={grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',bars:'M5 20V10M12 20V4M19 20v-7',clip:'M9 3h6v4H9zM7 5H5v16h14V5h-2M9 12h6M9 16h6',doc:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',box:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',pal:'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a4 4 0 0 0 4-4c0-5-4-10-9-10z',db:'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6',tag:'M3 12V4h8l10 10-8 8zM7.5 8.5h.01',truck:'M2 6h11v10H2zM13 9h4l4 4v3h-8zM6 19h.01M17 19h.01',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6'};
