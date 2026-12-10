@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HELIX · 27SS Fabric Control</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="helix-build" content="2026-12-10.05">
+<meta name="helix-build" content="2026-12-10.07">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap">
 <style>
@@ -175,7 +175,7 @@ body.booting>nav,body.booting>main,body.booting>#nt{display:none!important}
 .pr-u .pr-av{width:34px;height:34px;font-size:13px}
 .pr-u .pr-av::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:var(--ok);border:2px solid var(--card)}
 .pr-u.pr-aw .pr-av::after{background:var(--warn)}.pr-u.pr-aw .pr-i{opacity:.65}
-.pr-i{min-width:0;flex:1}.pr-i b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-i{min-width:0;flex:1}.pr-i b{display:flex;align-items:baseline;font-size:13.5px;min-width:0}.pr-n{min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pr-i b em,.pr-i b .pr-ed{flex:none;white-space:nowrap}
 .pr-i b em{font-style:normal;font-weight:500;color:var(--mut);font-size:11.5px;margin-left:6px}
 .pr-i small{display:block;color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pr-pp{font-size:11.5px;border:1px solid var(--line);border-radius:7px;padding:2px 8px;white-space:nowrap;color:var(--mut);max-width:120px;overflow:hidden;text-overflow:ellipsis}
@@ -1169,10 +1169,10 @@ function leave(){
   return fetch(CFG.SUPABASE_URL+'/rest/v1/rpc/helix_leave',{method:'POST',keepalive:true,headers:{apikey:CFG.SUPABASE_ANON_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_client:CID})}).catch(()=>{})}
 function drawPres(){
   const el=$('pres');if(!el||presOff)return;
-  const nm=u=>u.name||nameOf(u.email),by={};online.forEach(o=>{const u=by[o.email]||(by[o.email]={email:o.email,tabs:0,active:false,seen:'',page:'',name:''});if(o.display_name)u.name=o.display_name;
+  const nm=u=>u.name||nameOf(u.email),by={};online.forEach(o=>{o.email=String(o.email||'').toLowerCase();const u=by[o.email]||(by[o.email]={email:o.email,tabs:0,active:false,seen:'',page:'',name:''});if(o.display_name)u.name=o.display_name;
     u.tabs++;if(o.state==='active'){if(!u.active||o.last_seen>u.seen)u.page=o.page;u.active=true}else if(!u.active&&o.last_seen>u.seen)u.page=o.page;
     if(o.last_seen>u.seen)u.seen=o.last_seen});
-  const me=(session&&session.email)||'',us=Object.values(by).sort((a,b)=>(b.email===me)-(a.email===me)||b.active-a.active||nm(a).localeCompare(nm(b)));
+  const me=String((session&&session.email)||'').toLowerCase(),us=Object.values(by).sort((a,b)=>(b.email===me)-(a.email===me)||b.active-a.active||nm(a).localeCompare(nm(b)));
   if(!us.length){el.hidden=true;return}
   el.hidden=false;
   const av=(u,x)=>'<span class="pr-av'+(x||'')+'" style="--h:'+hueOf(u.email)+'">'+esc(initials(nm(u)))+'</span>',
@@ -1181,14 +1181,14 @@ function drawPres(){
     +'<span class="pr-stk">'+vis.map(u=>av(u)).join('')+(more>0?'<span class="pr-av pr-mo">+'+more+'</span>':'')+'</span>'
     +'<span class="pr-n"><i></i>'+us.length+' online</span></button>'
     +'<div class="pr-pop" role="dialog" aria-label="Users online"'+(presOpen?'':' hidden')+'><div class="pr-ph"><b>Online now</b><span>'+us.length+(us.length===1?' person':' people')+'</span></div>'
-    +us.map(u=>'<div class="pr-u'+(u.active?'':' pr-aw')+'">'+av(u)+'<div class="pr-i">'+(u.email===me&&editing?'<div class="pr-edit"><input class="pr-in" id="prn" maxlength="30" placeholder="Your name" aria-label="Display name" value="'+esc(u.name)+'"><button class="btn p pr-sv" type="button">Save</button></div>':'<b>'+esc(nm(u))+(u.email===me?'<em>You</em><button class="pr-ed" type="button">Edit name</button>':'')+'</b>')+'<small>'+esc(u.email)+(u.tabs>1?' · '+u.tabs+' tabs':'')+'</small></div>'
+    +us.map(u=>'<div class="pr-u'+(u.active?'':' pr-aw')+'">'+av(u)+'<div class="pr-i">'+(u.email===me&&editing?'<div class="pr-edit"><input class="pr-in" id="prn" maxlength="30" placeholder="Your name" aria-label="Display name" value="'+esc(u.name)+'"><button class="btn p pr-sv" type="button">Save</button></div>':'<b><span class="pr-n" title="'+esc(nm(u))+'">'+esc(nm(u))+'</span>'+(u.email===me?'<em>You</em><button class="pr-ed" type="button">Edit name</button>':'')+'</b>')+'<small>'+esc(u.email)+(u.tabs>1?' · '+u.tabs+' tabs':'')+'</small></div>'
       +(u.active&&u.page?'<span class="pr-pp" title="Current page">'+esc(u.page)+'</span>':'<span class="pr-pp">'+(u.active?'Active':'Away')+'</span>')+'</div>').join('')
     +'</div>';
   el.querySelector('.pr-btn').onclick=e=>{e.stopPropagation();presOpen=!presOpen;if(!presOpen)editing=false;drawPres()};
   const ed=el.querySelector('.pr-ed');if(ed)ed.onclick=e=>{e.stopPropagation();editing=true;drawPres();const i=$('prn');if(i){i.focus();i.select()}};
   const inp=$('prn');if(inp){
     const save=async()=>{const v=inp.value.trim();editing=false;
-      try{const r=await api('rpc/helix_set_name',{method:'POST',body:JSON.stringify({p_name:v})});if(!r.ok)alert('Could not save the name. Run supabase/presence-names.sql in Supabase first.')}catch(e){}
+      try{const r=await api('rpc/helix_set_name',{method:'POST',body:JSON.stringify({p_name:v})});if(!r.ok){let t='';try{t=(await r.text()).slice(0,300)}catch(e){}alert('Could not save the name (HTTP '+r.status+').'+(t?'\n'+t:'')+'\nIf this is a 404, run supabase/presence-names.sql in Supabase.')}}catch(e){}
       ping()};
     inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}else if(e.key==='Escape'){e.stopPropagation();editing=false;drawPres()}};
     el.querySelector('.pr-sv').onclick=save}}
