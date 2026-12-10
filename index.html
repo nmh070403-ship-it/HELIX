@@ -583,8 +583,8 @@ function pick(k){const d=DATA[k],o=[];d.cols.forEach((c,i)=>{if(c[1]!='t')return
 function flt(){const d=DATA[tab],t=q.toLowerCase();const r=d.rows.map((x,i)=>i).filter(i=>{const x=d.rows[i];for(const c in fl)if(fl[c].size&&!fl[c].has(String(x[c])))return false;return!t||x.some(v=>String(v).toLowerCase().includes(t))});if(so)r.sort((a,b)=>{const u=d.rows[a][so[0]],v=d.rows[b][so[0]];return(u===''?1:v===''?-1:u>v?so[1]:u<v?-so[1]:0)});else if(/ Summary$/.test(page)||page=='Sub Contract'||page=='Post Process')r.reverse();else if(page=='Profit Card')r.reverse().sort((a,b)=>String(d.rows[b][0]).localeCompare(String(d.rows[a][0])));return r}
 function sheet(){const ks=PG[page];if(!ks.includes(tab))tab=ks[0];fl={};so=null;pg=0;const d=DATA[tab];
  $('#pt').textContent=page;$('#ps').textContent='27SS season · Fabric & order control';
- $('#act').innerHTML=`<input id="sq" type="search" placeholder="Search all columns" value="${esc(q)}">${page=='Post Process'?'<button class="btn" id="upc">Upload Category (PDF)</button><button class="btn" id="upp">Upload Post (Excel)</button>':page=='Sub Contract'?'<button class="btn" id="ups">Import costs (Excel)</button>':''}<button class="btn p" id="add">${UP[page]?'Upload file':/ Summary$/.test(page)?'Add PPID':'Add row'}</button>`;
- $('#sq').oninput=e=>{q=e.target.value;pg=0;draw()};vw='table';if(page=='Sub Contract')$('#ups').onclick=()=>ppPick('.xlsx,.xlsm',upSC);if(page=='Post Process'){$('#upc').onclick=()=>ppPick('.pdf,application/pdf',upCat);$('#upp').onclick=()=>ppPick('.xlsx,.xlsm',upPost)}$('#add').onclick=()=>UP[page]?upl():edit();
+ $('#act').innerHTML=`<input id="sq" type="search" placeholder="Search all columns" value="${esc(q)}">${page=='Post Process'?'<button class="btn" id="upc">Upload Category (PDF)</button><button class="btn" id="upp">Upload Post (Excel)</button>':''}<button class="btn p" id="add">${UP[page]?'Upload file':/ Summary$/.test(page)?'Add PPID':'Add row'}</button>`;
+ $('#sq').oninput=e=>{q=e.target.value;pg=0;draw()};vw='table';if(page=='Post Process'){$('#upc').onclick=()=>ppPick('.pdf,application/pdf',upCat);$('#upp').onclick=()=>ppPick('.xlsx,.xlsm',upPost)}$('#add').onclick=()=>UP[page]?upl():edit();
  $('#v').innerHTML=(ks.length>1?`<div class="tabs">${ks.map(k=>`<button class="tb ${k==tab?'on':''}" data-t="${k}">${lab(k)} <small>${DATA[k].rows.length}</small></button>`).join('')}</div>`:'')+'<div id="fb"></div><div id="out"></div>';fbar();draw()}
 function fcols(){const d=DATA[tab],L=c=>nm(c).pop().trim().toUpperCase(),ix=t=>d.cols.map((c,i)=>i).filter(t);
  if(/ Summary$/.test(page))return[];
@@ -696,11 +696,11 @@ function edit(r){if(r==null&&/ Summary$/.test(page))return addSum();if(r==null&&
  $('#df').innerHTML=`<div class="ff">${h}</div><div class="fa">${r!=null?'<button class="btn" id="fd" style="color:var(--bad)">Delete row</button>':''}<span style="flex:1"></span><button class="btn" id="fc">${ro?'Close':'Cancel'}</button>${ro?'':'<button class="btn p" id="fs">Save changes</button>'}</div>`;
  $('#fc').onclick=()=>$('#dg').close();
  if(r!=null)$('#fd').onclick=e=>{if(!e.target.dataset.s){e.target.dataset.s=1;e.target.textContent='Confirm delete';return}if(page=='Profit Card')pcDrop(tab,x[1]);d.rows.splice(r,1);syncSum();$('#dg').close();fbar();draw()};
- if(!ro)$('#fs').onclick=()=>{const v=d.cols.map((c,i)=>{if(!can(c))return x[i];const t=document.querySelector(`#df [data-c="${i}"]`).value;return c[1]=='n'?(t===''?'':+t):t});const done=o=>{if(page=='Profit Card')pcDrop(tab,x[1]);r==null?d.rows.unshift(v):d.rows[r]=v;o.forEach(j=>{const y=d.rows[j];pcDrop(tab,y[1]);ch.forEach(i=>y[i]=v[i])});syncSum();$('#dg').close();fbar();draw()},
-  ch=page=='Profit Card'&&r!=null?[0,2,3,4].filter(i=>i<d.cols.length&&String(v[i])!==String(x[i])):[],o=ch.length?d.rows.map((y,j)=>j).filter(j=>j!=r&&String(d.rows[j][0])===String(x[0])):[];
+ if(!ro)$('#fs').onclick=()=>{const v=d.cols.map((c,i)=>{if(!can(c))return x[i];const t=document.querySelector(`#df [data-c="${i}"]`).value;return c[1]=='n'?(t===''?'':+t):t});const done=o=>{if(page=='Profit Card')pcDrop(tab,x[1]);r==null?d.rows.unshift(v):d.rows[r]=v;o.forEach(j=>{const y=d.rows[j];if(page=='Profit Card')pcDrop(tab,y[1]);ch.forEach(i=>y[i]=v[i])});syncSum();$('#dg').close();fbar();draw()},
+  ch=r!=null&&(page=='Profit Card'||page=='Post Process'&&x[0]!=='')?(page=='Profit Card'?[0,2,3,4]:d.cols.map((c,i)=>i).filter(i=>/(POSTPROCESS #|POST PROCESS #|STATUS|CONTRACT DATE)$/i.test(d.cols[i][0]))).filter(i=>i<d.cols.length&&String(v[i])!==String(x[i])):[],o=ch.length?d.rows.map((y,j)=>j).filter(j=>j!=r&&String(d.rows[j][0])===String(x[0])):[];
   if(!o.length)return done([]);
-  $('#dt').textContent='Apply to the same Profit #?';
-  $('#df').innerHTML=`<p>You changed <b>${ch.map(i=>esc(nm(d.cols[i]).pop())).join(', ')}</b> on Profit # <b>${esc(x[0])}</b>.</p><p>${o.length} other row(s) have the same Profit # (TBO ${o.slice(0,6).map(j=>esc(d.rows[j][1]||'–')).join(', ')}${o.length>6?' …':''}). Apply the same change to them too?</p><div class="fa"><button class="btn" id="fb0">Back</button><span style="flex:1"></span><button class="btn" id="fo1">Only this row</button><button class="btn p" id="fo2">Apply to all ${o.length+1} rows</button></div>`;
+  const PN=page=='Profit Card'?'Profit #':'Post Process #',PI=page=='Profit Card'?1:d.cols.findIndex(c=>/(^|· )PO$/.test(c[0]));$('#dt').textContent='Apply to the same '+PN+'?';
+  $('#df').innerHTML=`<p>You changed <b>${ch.map(i=>esc(nm(d.cols[i]).pop())).join(', ')}</b> on ${PN} <b>${esc(x[0])}</b>.</p><p>${o.length} other row(s) have the same ${PN} (${page=='Profit Card'?'TBO':'PO'} ${o.slice(0,6).map(j=>esc(d.rows[j][PI]||'–')).join(', ')}${o.length>6?' …':''}). Apply the same change to them too?</p><div class="fa"><button class="btn" id="fb0">Back</button><span style="flex:1"></span><button class="btn" id="fo1">Only this row</button><button class="btn p" id="fo2">Apply to all ${o.length+1} rows</button></div>`;
   $('#fb0').onclick=()=>edit(r);$('#fo1').onclick=()=>done([]);$('#fo2').onclick=()=>done(o)};$('#dg').showModal()}
 document.addEventListener('click',e=>{const t=e.target,a=t.closest('nav a');if(a){go(a.dataset.p);return}
  document.querySelectorAll('.sl[open]').forEach(x=>{if(!x.contains(t))x.open=false});
@@ -838,7 +838,7 @@ function scParse(pages){const PO=/^[A-Z]\d{4}-\d{6}-\d{3}$/,DT=/^(\d{1,2})\/([A-
   for(let s0=0;s0<n;s0++){let s=s0,err=0;const b=[];for(const l of L){if(s>=n){err+=1e9;break}let be=Infinity,bi=s;for(let e=s;e<n;e++){const d=Math.abs((Y[s]+Y[e])/2-l.y);if(d<be){be=d;bi=e}}err+=be;b.push([s,bi,l.s]);s=bi+1}
    if(s<n)err+=1e6;if(!best||err<best.err)best={err,b}}
   best.b.forEach(([s,e,v])=>{for(let i=s;i<=e;i++)res[i]=v});return res};
- let pp='',cd='',H=null,tq=null,ta=null,ls='',lp='';const out=[];
+ const AY=[],AP=[],AS=[];let last=null,pp='',cd='',H=null,tq=null,ta=null,ls='',lp='';const out=[];
  for(const it of pages){
   for(const t of it){let m;if(m=/File\s*No\.?\s*:\s*(\S+)/i.exec(t.s))pp=m[1];if(m=/Contract\s*Date\s*:\s*(\S+)/i.exec(t.s))cd=iso(m[1])}
   const g=k=>it.find(t=>t.s==k),q=g('Quantity'),g1=g('G/W1'),g2=g('G/W2');
@@ -850,11 +850,12 @@ function scParse(pages){const PO=/^[A-Z]\d{4}-\d{6}-\d{3}$/,DT=/^(\d{1,2})\/([A-
   const pl=it.filter(t=>PO.test(t.s)&&t.x>=H.po-15&&t.x<H.q-20&&inT(t)).map(t=>({s:t.s,y:t.y})).sort((a,b)=>b.y-a.y);
   const sf=it.filter(t=>t.x>=H.ms-25&&t.x<H.po-10&&inT(t)&&!/^(main style|number)$/i.test(t.s)).sort((a,b)=>b.y-a.y),sl=[];
   sf.forEach(t=>{const l=sl[sl.length-1];if(l&&!/-\d{3}$/.test(l.s)&&l.y0-t.y<14){l.s+=t.s;l.ys.push(t.y);l.y0=t.y;l.y=l.ys.reduce((a,b)=>a+b)/l.ys.length}else sl.push({s:t.s,ys:[t.y],y0:t.y,y:t.y})});
-  const Y=rows.map(r=>r.y),PA=asg(Y,pl,lp),SA=asg(Y,sl,ls);
+  const Y=rows.map(r=>r.y),gaps=Y.slice(1).map((v,i)=>Y[i]-v).sort((a,b)=>a-b),d=last==null?0:last-(gaps[gaps.length>>1]||17)-Y[0];
+  last=Y[Y.length-1]+d;AY.push(...Y.map(v=>v+d));AP.push(...pl.map(l=>({s:l.s,y:l.y+d})));AS.push(...sl.map(l=>({s:l.s,y:l.y+d})));
   rows.forEach((r,i)=>{const on=it.filter(t=>near(t.y,r.y)),pick=(a,b,re)=>{const z=on.find(t=>t.x>=a&&t.x<b&&re.test(t.s));return z?num(z.s):''};
-   out.push({style:SA[i],po:PA[i],qty:pick(H.q-30,H.g1-5,/^[\d,]+$/),g1:pick(H.g1-15,H.g2-10,/^\$/),g2:pick(H.g2-15,H.am-10,/^\$/),amt:pick(H.am-15,r.x,/^\$/),ship:iso(r.s)})});
-  lp=PA[PA.length-1];ls=SA[SA.length-1];
+   out.push({style:'',po:'',qty:pick(H.q-30,H.g1-5,/^[\d,]+$/),g1:pick(H.g1-15,H.g2-10,/^\$/),g2:pick(H.g2-15,H.am-10,/^\$/),amt:pick(H.am-15,r.x,/^\$/),ship:iso(r.s)})});
   const tt=it.find(t=>/^Total$/i.test(t.s)&&t.y<H.top-12&&t.x<H.q);if(tt){const on=it.filter(t=>near(t.y,tt.y)),a=on.find(t=>/^[\d,]+$/.test(t.s)),b=on.find(t=>/^\$/.test(t.s)&&t.x>H.am-15);if(a)tq=num(a.s);if(b)ta=num(b.s)}}
+ const PA=asg(AY,AP,lp),SA=asg(AY,AS,ls);out.forEach((o,i)=>{o.po=PA[i];o.style=SA[i]});
  return{pp,cd,rows:out,tq,ta}}
 const cdOf=s=>(/H0(38|51)/i.exec(s||'')||[''])[0].toUpperCase(),ciOf=(d,re,fb)=>{const i=d.cols.findIndex(c=>re.test(nm(c).pop().trim()));return i>=0?i:fb};
 function ppPick(acc,fn){UPF.accept=acc;UPF.multiple=true;UPF.value='';UPF.onchange=()=>{const fs=[...UPF.files];if(fs.length)fn(fs)};UPF.click()}
@@ -865,8 +866,8 @@ async function upCat(files){const P='27SS season · Fabric & order control',got=
    const r=scParse(pages);if(!r.rows.length)throw new Error('no table rows found (a scanned PDF cannot be read).');if(!r.pp)throw new Error('File No (Post Process #) not found.');r.file=fl.name;got.push(r)}catch(e){er.push(fl.name+': '+e.message)}}
  $('#ps').textContent=P;const d=DATA[PCK],C={pp:ciOf(d,/^POST\s*PROCESS/i,0),cd:ciOf(d,/CONTRACT DATE/i,1),co:ciOf(d,/^CODE$/i,2),st:ciOf(d,/STYLE/i,3),po:ciOf(d,/^PO$/i,4),q:ciOf(d,/QUANT|QTY/i,5),g1:ciOf(d,/G\/W1/i,6),g2:ciOf(d,/G\/W2/i,7),am:ciOf(d,/AMOUNT/i,8),sh:ciOf(d,/SHIP/i,9)};
  const sm=(a,k)=>a.reduce((s,x)=>s+(+x[k]||0),0),eq=(a,b)=>b==null||Math.abs(a-b)<.01,nv=v=>v===''||v==null?'':+v,
-  sig=a=>a.map(x=>[x.pp,nv(x.qty),nv(x.g1),nv(x.g2),nv(x.amt),String(x.ship).slice(0,10)].join('|')).sort().join('#'),
-  oldOf=po=>d.rows.filter(x=>String(x[C.po])==po).map(x=>({pp:x[C.pp],qty:x[C.q],g1:x[C.g1],g2:x[C.g2],amt:x[C.am],ship:x[C.sh]})),ALL={};
+  sig=a=>a.map(x=>[x.pp,x.style??x.st,nv(x.qty),nv(x.g1),nv(x.g2),nv(x.amt),String(x.ship).slice(0,10)].join('|')).sort().join('#'),
+  oldOf=po=>d.rows.filter(x=>String(x[C.po])==po).map(x=>({st:x[C.st],pp:x[C.pp],qty:x[C.q],g1:x[C.g1],g2:x[C.g2],amt:x[C.am],ship:x[C.sh]})),ALL={};
  got.forEach(r=>{const by={};r.rows.forEach(x=>{(by[x.po]=by[x.po]||[]).push(Object.assign({pp:r.pp,cd:r.cd},x))});Object.assign(ALL,by)});
  const NEW=[],CHG=[];let same=0;
  for(const po in ALL){const nw=ALL[po],old=oldOf(po);if(!old.length||old.every(o=>nv(o.qty)===''&&nv(o.amt)===''))NEW.push([po,nw]);else if(sig(old)==sig(nw))same++;else CHG.push([po,nw,old])}
