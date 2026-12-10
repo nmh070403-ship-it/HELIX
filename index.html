@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HELIX · 27SS Fabric Control</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="helix-build" content="2026-12-10.04">
+<meta name="helix-build" content="2026-12-10.05">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap">
 <style>
@@ -603,6 +603,8 @@ const cc=u=>{u=String(u).trim().toUpperCase();if(!CTRY[u]&&!AL[u])u=u.replace(/^
   DATA[k+'::TBO / PO']=DATA[k+'::TBO / PO']||{cols:tc,rows:d.rows.filter(r=>r[c.t0]!=='').map(r=>ti.map(i=>r[i])),qi:qi,ql:'TBO total qty',ctr:1,qt:qi,qc:R(c.qs,c.qt).map(i=>ti.indexOf(i)),kpi:gq};
   delete DATA[k]}})();
 (function(){for(const[k,g]of[['H038','USVN'],['H038','CBUS'],['H051','CBUS']]){const d=DATA[k+' Summary::TBO / PO'];if(!d||d.cols.some(c=>c[0]==g+' · INSPECTION FEE'))continue;const i=d.cols.findIndex(c=>c[0]==g+' · HANDLING CHARGE');if(i<0)continue;d.cols.splice(i,0,[g+' · INSPECTION FEE','n']);d.rows.forEach(r=>r.splice(i,0,''))}})();
+/* TBO / PO summary: add a TOTAL card (same as FBO), summed from QTY · TOTAL over the filtered rows */
+(function(){for(const k of['H038 Summary::TBO / PO','H051 Summary::TBO / PO']){const d=DATA[k];if(!d||!d.kpi||d.qt==null||d.kpi.some(x=>x[1]=='TOTAL'))continue;d.kpi.push([d.qt,'TOTAL',null])}})();
 let tab,fl={},so=null,vw='table',pg=0;
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'),lab=k=>k.split('::')[1]||k,nm=c=>c[0].split(' · '),
 fx=v=>Number.isInteger(v)||Math.abs(v)>=1000?f(v):String(+v.toFixed(3)),cell=(v,t,n)=>v===''?'':t=='n'&&typeof v=='number'?(/ppid|plan number|plan id/i.test(n||'')?String(v):fx(v)):esc(typeof v=='string'&&/^\d{4}-\d\d-\d\d \d\d:\d\d/.test(v)?v.slice(0,10):v);
