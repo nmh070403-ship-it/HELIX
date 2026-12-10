@@ -583,8 +583,8 @@ function pick(k){const d=DATA[k],o=[];d.cols.forEach((c,i)=>{if(c[1]!='t')return
 function flt(){const d=DATA[tab],t=q.toLowerCase();const r=d.rows.map((x,i)=>i).filter(i=>{const x=d.rows[i];for(const c in fl)if(fl[c].size&&!fl[c].has(String(x[c])))return false;return!t||x.some(v=>String(v).toLowerCase().includes(t))});if(so)r.sort((a,b)=>{const u=d.rows[a][so[0]],v=d.rows[b][so[0]];return(u===''?1:v===''?-1:u>v?so[1]:u<v?-so[1]:0)});else if(/ Summary$/.test(page)||page=='Sub Contract'||page=='Post Process')r.reverse();else if(page=='Profit Card')r.reverse().sort((a,b)=>String(d.rows[b][0]).localeCompare(String(d.rows[a][0])));return r}
 function sheet(){const ks=PG[page];if(!ks.includes(tab))tab=ks[0];fl={};so=null;pg=0;const d=DATA[tab];
  $('#pt').textContent=page;$('#ps').textContent='27SS season · Fabric & order control';
- $('#act').innerHTML=`<input id="sq" type="search" placeholder="Search all columns" value="${esc(q)}">${page=='Post Process'?'<button class="btn" id="upc">Upload Category (PDF)</button><button class="btn" id="upp">Upload Post (Excel)</button>':''}<button class="btn p" id="add">${UP[page]?'Upload file':/ Summary$/.test(page)?'Add PPID':'Add row'}</button>`;
- $('#sq').oninput=e=>{q=e.target.value;pg=0;draw()};vw='table';if(page=='Post Process'){$('#upc').onclick=()=>ppPick('.pdf,application/pdf',upCat);$('#upp').onclick=()=>ppPick('.xlsx,.xlsm',upPost)}$('#add').onclick=()=>UP[page]?upl():edit();
+ $('#act').innerHTML=`<input id="sq" type="search" placeholder="Search all columns" value="${esc(q)}">${page=='Post Process'?'<button class="btn" id="upc">Upload Category (PDF)</button><button class="btn" id="upp">Upload Post (Excel)</button>':page=='Sub Contract'?'<button class="btn" id="ups">Import costs (Excel)</button>':''}<button class="btn p" id="add">${UP[page]?'Upload file':/ Summary$/.test(page)?'Add PPID':'Add row'}</button>`;
+ $('#sq').oninput=e=>{q=e.target.value;pg=0;draw()};vw='table';if(page=='Sub Contract')$('#ups').onclick=()=>ppPick('.xlsx,.xlsm',upSC);if(page=='Post Process'){$('#upc').onclick=()=>ppPick('.pdf,application/pdf',upCat);$('#upp').onclick=()=>ppPick('.xlsx,.xlsm',upPost)}$('#add').onclick=()=>UP[page]?upl():edit();
  $('#v').innerHTML=(ks.length>1?`<div class="tabs">${ks.map(k=>`<button class="tb ${k==tab?'on':''}" data-t="${k}">${lab(k)} <small>${DATA[k].rows.length}</small></button>`).join('')}</div>`:'')+'<div id="fb"></div><div id="out"></div>';fbar();draw()}
 function fcols(){const d=DATA[tab],L=c=>nm(c).pop().trim().toUpperCase(),ix=t=>d.cols.map((c,i)=>i).filter(t);
  if(/ Summary$/.test(page))return[];
@@ -834,6 +834,33 @@ async function upCat(files){const P='27SS season · Fabric & order control',got=
  $('#dg').className='wide';$('#dt').textContent='Upload Category (PDF)';$('#df').onclick=null;$('#df').oninput=null;
  $('#df').innerHTML=(html||'<p>Nothing to import.</p>')+`<div class="fa"><span style="flex:1"></span><button class="btn" id="fc">${NEW.length||CHG.length?'Cancel':'Close'}</button>${CHG.length?`<button class="btn" id="fn">${NEW.length?'Import new PO only':'Keep current data'}</button><button class="btn p" id="fa2">Apply changes${NEW.length?' + import new':''}</button>`:NEW.length?'<button class="btn p" id="fn">Import</button>':''}</div>`;
  $('#fc').onclick=()=>$('#dg').close();if($('#fn'))$('#fn').onclick=()=>NEW.length?go(false):$('#dg').close();if($('#fa2'))$('#fa2').onclick=()=>go(true);$('#dg').showModal()}
+/* Import Sub Contract rows + cost columns from the management workbook's "Sub Contract" sheet (H038 / H051 blocks, CBUS / USVN cost groups). */
+async function upSC(files){const P='27SS season · Fabric & order control',er=[],got={},MI={'SUB CONTRACT #':0,'PO':1,'STATUS':2,'WASHING PLACE':3,'APPROVAL DATE':4,'SENDING DATE':5};$('#ps').textContent='Reading '+files.map(x=>x.name).join(', ')+' …';
+ for(const fl of files){let wb;try{wb=await XLR.open(await fl.arrayBuffer())}catch(e){er.push(fl.name+': '+e.message);continue}
+  const sh=wb.sheets.find(x=>/sub\s*con/i.test(x.name));if(!sh){er.push(fl.name+': no "Sub Contract" sheet.');continue}
+  let R;try{R=await wb.rows(sh,1)}catch(e){er.push(fl.name+': '+e.message);continue}
+  let h=-1;for(let i=0;i<Math.min(R.length,30);i++)if((R[i]||[]).some(v=>/^sub\s*contract\s*#/i.test(String(v==null?'':v).trim()))){h=i;break}
+  if(h<1){er.push(fl.name+': header row "SUB CONTRACT #" not found.');continue}
+  const G=R[h-1]||[],HD=R[h],B={};let sec='',grp='';
+  for(let c=0;c<Math.max(G.length,HD.length);c++){const gl=String(G[c]==null?'':G[c]).replace(/[▏|]/g,'').trim().toUpperCase(),hd=String(HD[c]==null?'':HD[c]).trim().toUpperCase();
+   if(gl){if(/^H0\d\d$/.test(gl)){if(gl!=sec){sec=gl;grp=''}}else grp=gl}
+   if(!sec||!hd)continue;const b=B[sec]=B[sec]||{m:{},k:{}};if(grp&&!(hd in MI))b.k[grp+' · '+hd]=c;else b.m[hd]=c}
+  for(const sc in B){const b=B[sc],pc=b.m['PO'];if(pc==null)continue;const L=got[sc]=got[sc]||[];
+   for(let i=h+1;i<R.length;i++){const r=R[i]||[],po=String(r[pc]==null?'':r[pc]).trim();if(!/^[A-Z]\d{4}-\d{6}-\d{3}$/.test(po))continue;
+    const o={po,m:{},k:{}};for(const n in b.m)o.m[n]=r[b.m[n]]==null?'':r[b.m[n]];for(const n in b.k){const v=r[b.k[n]];if(v!=null&&v!==''&&isFinite(+v))o.k[n]=+v}L.push(o)}}}
+ $('#ps').textContent=P;const plan={};let html='';
+ for(const sc in got){const d=DATA['Sub Contract::'+sc];if(!d){er.push('No Sub Contract '+sc+' tab in the app.');continue}
+  const CI={};d.cols.forEach((c,i)=>CI[c[0]]=i);const miss=new Set(),p=plan[sc]={d,upd:[],add:[],same:0,CI};
+  got[sc].forEach(o=>{for(const n in o.k)if(CI[n]==null)miss.add(n);const sn=String(o.m['SUB CONTRACT #']||'').trim(),
+    r=d.rows.find(x=>String(x[1])==o.po&&String(x[0])==sn)||d.rows.find(x=>String(x[1])==o.po);
+   if(!r){p.add.push(o);return}const ch=Object.keys(o.k).filter(n=>CI[n]!=null&&String(r[CI[n]])!==String(o.k[n]));if(ch.length)p.upd.push([r,o,ch]);else p.same++});
+  html+=`<h3 class="fg">Sub Contract · ${sc}</h3><div class="row"><span>Rows in file</span><span>${got[sc].length}</span></div><div class="row"><span>Costs filled / updated</span><span>${p.upd.length} rows</span></div><div class="row"><span>Already the same · skipped</span><span>${p.same}</span></div><div class="row"><span>PO not in the app · will be added</span><span>${p.add.length}</span></div>${miss.size?`<p class="note" style="color:var(--bad)">No column in the app for: ${esc([...miss].join(', '))}</p>`:''}`}
+ if(er.length)html+=`<p class="note" style="color:var(--bad)">${er.map(esc).join('<br>')}</p>`;
+ const n=Object.values(plan).reduce((a,p)=>a+p.upd.length+p.add.length,0);
+ ppDlg('Import Sub Contract costs (Excel)',html||'<p>Nothing to import.</p>',n?()=>{let first='';for(const sc in plan){const{d,upd,add,CI}=plan[sc];if(!upd.length&&!add.length)continue;first=first||sc;
+   upd.forEach(([r,o,ch])=>{while(r.length<d.cols.length)r.push('');ch.forEach(k=>r[CI[k]]=o.k[k])});
+   add.forEach(o=>{const v=d.cols.map(()=>'');for(const k in MI)v[MI[k]]=o.m[k]==null?'':o.m[k];for(const k in o.k)if(CI[k]!=null)v[CI[k]]=o.k[k];d.rows.push(v)})}
+  syncSum();tab='Sub Contract::'+first;sheet();$('#ps').textContent='Sub Contract costs imported: '+Object.values(plan).map(p=>p.upd.length+p.add.length).reduce((a,b)=>a+b,0)+' row(s)'}:null)}
 async function upPost(files){const P='27SS season · Fabric & order control',add={H038:[],H051:[]},er=[],noc=new Set(),dup={H038:0,H051:0},cat=DATA[PCK];$('#ps').textContent='Reading '+files.map(x=>x.name).join(', ')+' …';
  const K={pp:ciOf(cat,/^POST\s*PROCESS/i,0),co:ciOf(cat,/^CODE$/i,2),po:ciOf(cat,/^PO$/i,4)},ppOf=po=>cat.rows.filter(x=>String(x[K.po])==po).pop();
  for(const fl of files){let wb;try{wb=await XLR.open(await fl.arrayBuffer())}catch(e){er.push(fl.name+': '+e.message);continue}
