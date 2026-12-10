@@ -571,9 +571,9 @@ const cc=u=>{u=String(u).trim().toUpperCase();if(!CTRY[u]&&!AL[u])u=u.replace(/^
  for(const k in cfg){if(!DATA[k])continue;const c=cfg[k],d=DATA[k],fi=R(0,c.ft),ti=R(c.t0-5,c.end);
   const col=(i,rn)=>rn&&i==rn[0]?[rn[1],d.cols[i][1]]:d.cols[i];
   const fc=fi.map(i=>col(i,[c.ft,'TOTAL']));
-  DATA[k+'::FBO']={cols:fc,rows:d.rows.map(r=>fi.map(i=>r[i])),reg:false,ctr:1,qc:R(7,c.ft).map(i=>fi.indexOf(i)),qt:fi.indexOf(c.ft),kpi:R(7,c.ft).map(i=>{const n=fc[fi.indexOf(i)][0];return[fi.indexOf(i),n,GC[n]]})};
+  DATA[k+'::FBO']=DATA[k+'::FBO']||{cols:fc,rows:d.rows.map(r=>fi.map(i=>r[i])),reg:false,ctr:1,qc:R(7,c.ft).map(i=>fi.indexOf(i)),qt:fi.indexOf(c.ft),kpi:R(7,c.ft).map(i=>{const n=fc[fi.indexOf(i)][0];return[fi.indexOf(i),n,GC[n]]})};
   const tc=ti.map(i=>col(i,[c.qt,'QTY · TOTAL'])),qi=ti.indexOf(c.qt),gq=tc.map((x,i)=>[x[0],i]).filter(([n,i])=>ti[i]>=c.qs&&ti[i]<c.qt&&/^(SOLID|HTR|OFF WHITE|HTR LIKE) · /.test(n)).map(([n,i])=>{const p=n.split(' · ');return[i,p[0]+' · '+p[1]+(CN[p[1]]?' '+CN[p[1]]:''),GC[p[0]]]});
-  DATA[k+'::TBO / PO']={cols:tc,rows:d.rows.filter(r=>r[c.t0]!=='').map(r=>ti.map(i=>r[i])),qi:qi,ql:'TBO total qty',ctr:1,qt:qi,qc:R(c.qs,c.qt).map(i=>ti.indexOf(i)),kpi:gq};
+  DATA[k+'::TBO / PO']=DATA[k+'::TBO / PO']||{cols:tc,rows:d.rows.filter(r=>r[c.t0]!=='').map(r=>ti.map(i=>r[i])),qi:qi,ql:'TBO total qty',ctr:1,qt:qi,qc:R(c.qs,c.qt).map(i=>ti.indexOf(i)),kpi:gq};
   delete DATA[k]}})();
 (function(){for(const[k,g]of[['H038','USVN'],['H038','CBUS'],['H051','CBUS']]){const d=DATA[k+' Summary::TBO / PO'];if(!d||d.cols.some(c=>c[0]==g+' · INSPECTION FEE'))continue;const i=d.cols.findIndex(c=>c[0]==g+' · HANDLING CHARGE');if(i<0)continue;d.cols.splice(i,0,[g+' · INSPECTION FEE','n']);d.rows.forEach(r=>r.splice(i,0,''))}})();
 let tab,fl={},so=null,vw='table',pg=0;
@@ -1001,7 +1001,9 @@ function buildST(rows){
   const kv={},v={};rows.forEach(r=>{kv[r.key]=r.value;v[r.key]=r.version});
   if(!kv.META)return null;
   const S={DATA:{},FMD:{},PRD:{}};
-  kv.META.sheets.forEach(s=>{const d=kv['DATA/'+s];if(!d)throw new Error('Data for sheet "'+s+'" is missing in Supabase. Re-import your backup.');
+  kv.META.sheets.forEach(s=>{const d=kv['DATA/'+s];if(!d){const src=Object.keys(kv).filter(k=>s=='Post Process::Category'?/^DATA\/Post Process::.*category/i.test(k):/ Summary::/.test(s)&&k=='DATA/'+s.split('::')[0]);
+      if(!src.length)throw new Error('Data for sheet "'+s+'" is missing in Supabase. Re-import your backup.');
+      src.forEach(k=>{const n=k.slice(5),x=Object.assign({},kv[k]);if(x.T&&Object.keys(x.T).length)S.FMD[n]=x.T;if(x.PR&&Object.keys(x.PR).length)S.PRD[n]=x.PR;delete x.T;delete x.PR;S.DATA[n]=x});return}
     const sh=Object.assign({},d);delete sh.T;delete sh.PR;S.DATA[s]=sh;if(d.T&&Object.keys(d.T).length)S.FMD[s]=d.T;if(d.PR&&Object.keys(d.PR).length)S.PRD[s]=d.PR});
   PLAIN.forEach(k=>{if(!(k in kv))throw new Error('Key "'+k+'" is missing in Supabase. Re-import your backup.');S[k]=kv[k]});
   return{ST:S,ver:v}}
@@ -1026,7 +1028,7 @@ async function put(k,str){
 async function flush(){
   clearTimeout(timer);timer=0;
   if(halted||!started)return;if(saving){again=true;return}
-  const cur=serialize(),ch=Object.keys(cur).filter(k=>cur[k]!==last[k]);
+  const cur=serialize(),ch=Object.keys(cur).filter(k=>cur[k]!==last[k]).sort((a,b)=>(a=='META')-(b=='META'));
   if(!ch.length){if(failed){failed=false;badge('ok','Saved '+hhmm())}return}
   saving=true;badge('busy','Saving…');
   try{for(const k of ch){await put(k,cur[k]);last[k]=cur[k]}failed=false;badge('ok','Saved '+hhmm())}
@@ -1071,7 +1073,7 @@ async function start(){
   if(!b)return showSetup();
   ST=b.ST;ver=b.ver;
   try{startApp(ST)}catch(e){console.error(e);return gateMsg('Could not start the app',String(e&&e.stack||e).split('\n').slice(0,3).join(' | '))}
-  last=serialize();started=true;
+  last=serialize();if(Object.keys(last).some(k=>!(k in ver))){Object.keys(last).forEach(k=>{if(!(k in ver))delete last[k]});delete last.META}started=true;
   document.body.classList.remove('booting');$('gate').hidden=true;
   badge('ok','Loaded '+hhmm());wire()}
 function wire(){
