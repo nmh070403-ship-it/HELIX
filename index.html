@@ -247,7 +247,7 @@ function gp(){recalcAll();const k=page,d=DATA[k],os=k=='Order Status',nc=os?25:2
  L=cs.map(c=>{const p=c[0].split(' · ');return{g:p[0],l:p.slice(1).join(' · ').replace(/\s+/g,' '),t:c[1]}}),ax=L.filter(x=>x.g=='AX').length,
  V=L.map((x,i)=>i).filter(i=>!(os&&i>=5&&i<=9)),G=[];V.forEach(i=>{const x=L[i],g=G[G.length-1];if(g&&g[0]==x.g)g[1]++;else G.push([x.g,1,i])});const gs=new Set(G.map(g=>g[2])),
  AC={SOLID:'--s1',HTR:'--s2','HTR LIKE':'--s4',TOTAL:'--nav'},ti=L.findIndex(x=>x.g=='TOTAL'),
- nm=(v,dc)=>v===''?'':v===0?'-':dc?(+v.toFixed(dc)).toString():f(v);
+ nm=(v,dc)=>v===''?'':v===0||Math.abs(v)<5e-5?'-':dc?(+v.toFixed(dc)).toString():f(v);
  const h1='<tr class="h1">'+G.map(([g,n,i])=>`<th class="gl${g=='TOTAL'?' tt':''}" colspan="${n}"${n==1&&!L[i].l?' rowspan="2"':''} style="${AC[g]&&g!='TOTAL'?'box-shadow:inset 0 3px var('+AC[g]+')':''}">${g}</th>`).join('')+'</tr>',
  h2='<tr class="h2">'+V.map(i=>{const x=L[i];return x.l?`<th class="${gs.has(i)?'gl ':''}${x.g=='TOTAL'?'tt':''}">${esc(x.l).replace(' (','<br>(')}</th>`:''}).join('')+'</tr>';
  const sc=os?['Greige yarn POs','Orders out']:['Color greige POs','Orders out'];let b='',mode=0,last='';
@@ -299,7 +299,7 @@ $('#df').innerHTML=`<label>Add to<select id="pt2"><option>Yarn</option><option>S
 <p id="ae" role="alert" style="color:var(--bad);margin:10px 0 0;min-height:1.4em">${esc(msg||'')}</p><div class="fa"><span style="flex:1"></span><button class="btn" id="fc" type="button">Cancel</button><button class="btn p" id="fs" type="button">Add PO</button></div>`;
 const ty=()=>$('#pt2').value,rows=g=>GR[g][ty()].map(i=>{const p=cs[i];return`<tr data-i="${i}"><td class="g">${esc(p[1].replace(/\s+/g,' '))}</td><td><input type="number" min="0" step="any" class="q"></td><td><input type="number" min="0" step="any" class="c"></td><td><input type="number" min="0" step="any" class="l" value="${/BODY/.test(p[1])?1.5:2}"></td><td class="kg">-</td><td><input type="number" min="0" step="any" class="pr"></td></tr>`}).join('');
 const sync=()=>{document.querySelectorAll('#df .gb button').forEach(b=>b.disabled=!!$('#gs [data-g="'+b.dataset.a+'"]'));$('#gn').style.display=$('#gs .pg')?'none':'block'};
-const calc=()=>{const q=Array(17).fill(0),k=Array(17).fill(0);document.querySelectorAll('#gs tr[data-i]').forEach(r=>{const i=+r.dataset.i,a=+r.querySelector('.q').value||0,c=+r.querySelector('.c').value||0,l=+r.querySelector('.l').value||0,v=a>0&&c>0?Math.round(a*(1+l/100)*c)*AF[i]:0;q[i]=a;k[i]=v;r.querySelector('.kg').textContent=v?f(v):'-'});
+const calc=()=>{const q=Array(17).fill(0),k=Array(17).fill(0);document.querySelectorAll('#gs tr[data-i]').forEach(r=>{const i=+r.dataset.i,a=+r.querySelector('.q').value||0,c=+r.querySelector('.c').value||0,l=+r.querySelector('.l').value||0,v=a>0&&c>0?r4(Math.round(a*(1+l/100)*c)*AF[i]):0;q[i]=a;k[i]=v;r.querySelector('.kg').textContent=v?f(v):'-'});
  if(!q[0]&&k.slice(1,6).some(x=>x>0)){q[0]=q.slice(1,6).reduce((x,y)=>x+y,0);k[0]=k.slice(1,6).reduce((x,y)=>x+y,0)}return{q,k}};
 $('#df').onclick=e=>{const a=e.target.closest('[data-a]'),x=e.target.closest('[data-x]');if(a&&!a.disabled){const g=a.dataset.a;$('#gs').insertAdjacentHTML('beforeend',`<div class="pg" data-g="${g}"><div class="pgh"><b>${g}</b><button class="btn" type="button" data-x="${g}">Remove</button></div><div class="pod tw"><table><thead><tr><th>Type</th><th>Garment quantity</th><th>Consumption</th><th>Loss (%)</th><th>Kgs</th><th>Price</th></tr></thead><tbody>${rows(g)}</tbody></table></div></div>`);sync()}
  if(x){$('#gs [data-g="'+x.dataset.x+'"]').remove();sync();calc()}};
@@ -355,7 +355,7 @@ $('#fs').onclick=()=>{const er=t=>{$('#ae').textContent=t},sc=$('#pt2').value=='
  const pos=R.findIndex(r=>r[0]==(sc=='C'?'TOTAL COLOR (YDS)':'TOTAL ORDER (YDS)'));row.T=cgT();row.PR=cgP();R.splice(pos,0,row);for(let c=3;c<=16;c++)cgAdj(sc,c,a.k[c],a.q[c]);
  NEWR=pos;$('#dg').close();gp();$('#ps').textContent='Added '+po+' to '+(sc=='C'?'color greige POs':'orders out')};
 $('#dg').showModal();$('#p1').focus()}
-const tv=(t,w)=>Math.max(t[3],Math.round(t[0]*t[1]*t[2]))*w;
+const r4=v=>Math.round(v*1e4)/1e4,tv=(t,w)=>r4(Math.max(t[3],Math.round(t[0]*t[1]*t[2]))*w);
 function TM(r,c,lb,dl,ro,ys){const T=r.T&&r.T[c],ts=T?T.t:[],fx=T?T.f:(+r[c]||0),ip=(k,v)=>`<td><input type="number" min="0" step="any" class="${k}" value="${v}"></td>`,
  row=(t,n)=>`<tr class="tm" data-c="${c}" data-m="${t?t[3]:0}"><td class="g">${n?'':esc(lb)}</td>${ip('tq',t?t[0]:'')}${ip('tl',t?+((t[1]-1)*100).toFixed(4):dl)}${ip('tc',t?t[2]:'')}${ys?'<td class="yd">-</td>':''}<td class="kg">-</td>${n?'<td></td>':`<td><input type="number" min="0" step="any" class="pr" data-c="${c}" value="${r.PR&&r.PR[c]||''}"></td>`}</tr>`;
  if(ro)return`<tr class="fx" data-c="${c}" data-f="${r[c]||0}"><td class="g">${esc(lb)} · sum of colors</td><td colspan="3"></td>${ys?'<td></td>':''}<td class="kg">${f(r[c]||0)}</td><td></td></tr>`;
@@ -413,6 +413,10 @@ function osRecalc(){
  R.forEach(r=>{const ky=r[0]+'|'+r[1],L=OSM[ky];if(!r[39]&&L)pm.set(r,L[nk[ky]=(nk[ky]==null?0:nk[ky]+1)])});
  const pc=(r,c)=>{if(r.T&&r.T[c]&&r.T[c].t.length)return tq(r,c);const m=pm.get(r);return(m&&m.p&&m.p[c-4])||0},
   stK={},usK={},stP={},usP={},z=()=>Array(17).fill(0),sk=(rows,j)=>rows.reduce((a,r)=>a+(+r[4+j]||0),0);
+ for(const r of [...ry,...ro]){if(!r.T)continue;
+  const put=(c,v)=>{v=r4(v);const d=v-(+r[c]||0);if(!d)return;r[c]=v;if(CT(c-4))r[21]=r4((+r[21]||0)+d);if(r[39]&&r[39].k)r[39].k[c-4]=v};
+  for(let c=4;c<=20;c++)if(r.T[c]&&r.T[c].t.length)put(c,tn(r.T[c],AF[c-4]));
+  const sub=[5,6,7,8,9].filter(c=>r.T[c]&&r.T[c].t.length);if(sub.length&&!r.T[4])put(4,[5,6,7,8,9].reduce((a,c)=>a+(+r[c]||0),0))}
  const X=CGX;XU={};
  for(const j of OSJ){const cs=O2C[j]||[];
   stK[j]=cs.reduce((a,c)=>a+(X.bal[c]?Math.round(X.st27[c]):0),0)*AF[j];
@@ -426,7 +430,7 @@ function osRecalc(){
  set(iST,j=>stK[j],tK);set(iUS,j=>usK[j],tK);
  set(iOK,j=>sk(ro,j)+stK[j],tK);
  set(iOP,j=>ro.reduce((a,r)=>a+pc(r,4+j),0)+stP[j],tK);
- set(iBK,j=>{const v=R[iYK][4+j]-(R[iOK][4+j]-R[iUS][4+j]);return j==6||j==12?Math.round(v):v},tK);
+ set(iBK,j=>{const v=R[iYK][4+j]-(R[iOK][4+j]-R[iUS][4+j]);return r4(v)},tK);
  set(iBP,j=>R[iYP][4+j]-(R[iOP][4+j]-usP[j]),tP)}
 function osSave(ri,r,a){const R=DATA['Order Status'].rows,ty=a?a.ty:(ri<R.findIndex(x=>x[1]===''&&x[0]!=='')?'Yarn':'Ship Out'),T=tmRead();if(!T)return 0;
  if(ty!='Yarn'&&[5,6,7,8,9].some(c=>T[c]&&T[c].t.length))T[4]={t:[5,6,7,8,9].flatMap(c=>T[c]?T[c].t:[]),f:0};
