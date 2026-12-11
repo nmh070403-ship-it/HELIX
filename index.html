@@ -299,7 +299,7 @@ $('#df').innerHTML=`<label>Add to<select id="pt2"><option>Yarn</option><option>S
 <p id="ae" role="alert" style="color:var(--bad);margin:10px 0 0;min-height:1.4em">${esc(msg||'')}</p><div class="fa"><span style="flex:1"></span><button class="btn" id="fc" type="button">Cancel</button><button class="btn p" id="fs" type="button">Add PO</button></div>`;
 const ty=()=>$('#pt2').value,rows=g=>GR[g][ty()].map(i=>{const p=cs[i];return`<tr data-i="${i}"><td class="g">${esc(p[1].replace(/\s+/g,' '))}</td><td><input type="number" min="0" step="any" class="q"></td><td><input type="number" min="0" step="any" class="c"></td><td><input type="number" min="0" step="any" class="l" value="${/BODY/.test(p[1])?1.5:2}"></td><td class="kg">-</td><td><input type="number" min="0" step="any" class="pr"></td></tr>`}).join('');
 const sync=()=>{document.querySelectorAll('#df .gb button').forEach(b=>b.disabled=!!$('#gs [data-g="'+b.dataset.a+'"]'));$('#gn').style.display=$('#gs .pg')?'none':'block'};
-const calc=()=>{const q=Array(17).fill(0),k=Array(17).fill(0);document.querySelectorAll('#gs tr[data-i]').forEach(r=>{const i=+r.dataset.i,a=+r.querySelector('.q').value||0,c=+r.querySelector('.c').value||0,l=+r.querySelector('.l').value||0,v=a>0&&c>0?r4(Math.round(a*(1+l/100)*c)*AF[i]):0;q[i]=a;k[i]=v;r.querySelector('.kg').textContent=v?f(v):'-'});
+const calc=()=>{const q=Array(17).fill(0),k=Array(17).fill(0);document.querySelectorAll('#gs tr[data-i]').forEach(r=>{const i=+r.dataset.i,a=+r.querySelector('.q').value||0,c=+r.querySelector('.c').value||0,l=+r.querySelector('.l').value||0,v=a>0&&c>0?r4(xr(a*(1+l/100)*c)*AF[i]):0;q[i]=a;k[i]=v;r.querySelector('.kg').textContent=v?f(v):'-'});
  if(!q[0]&&k.slice(1,6).some(x=>x>0)){q[0]=q.slice(1,6).reduce((x,y)=>x+y,0);k[0]=k.slice(1,6).reduce((x,y)=>x+y,0)}return{q,k}};
 $('#df').onclick=e=>{const a=e.target.closest('[data-a]'),x=e.target.closest('[data-x]');if(a&&!a.disabled){const g=a.dataset.a;$('#gs').insertAdjacentHTML('beforeend',`<div class="pg" data-g="${g}"><div class="pgh"><b>${g}</b><button class="btn" type="button" data-x="${g}">Remove</button></div><div class="pod tw"><table><thead><tr><th>Type</th><th>Garment quantity</th><th>Consumption</th><th>Loss (%)</th><th>Kgs</th><th>Price</th></tr></thead><tbody>${rows(g)}</tbody></table></div></div>`);sync()}
  if(x){$('#gs [data-g="'+x.dataset.x+'"]').remove();sync();calc()}};
@@ -340,7 +340,7 @@ $('#df').innerHTML=`<label>Add to<select id="pt2"><option>Color Greige</option><
 <h3 class="fg">Remark</h3><div class="ff"><label>Loss (%)<input id="r1" type="number" min="0" step="any" value="2"></label><label>TP rate<input id="r2" type="number" min="0" step="any" value="1.08"></label><label>Type<select id="r4"><option></option><option>GREIGEOUT</option><option>TRANSFERRED</option></select></label></div><label>Note<textarea id="r3" rows="2"></textarea></label>
 <p id="ae" role="alert" style="color:var(--bad);margin:10px 0 0;min-height:1.4em">${esc(msg||'')}</p><div class="fa"><span style="flex:1"></span><button class="btn" id="fc" type="button">Cancel</button><button class="btn p" id="fs" type="button">Add PO</button></div>`;
 const sync=()=>{document.querySelectorAll('#df .gb button').forEach(b=>b.disabled=!!$('#gs [data-g="'+b.dataset.a+'"]'));$('#gn').style.display=$('#gs .pg')?'none':'block'},
-calc=()=>{const q={},y={};document.querySelectorAll('#gs tr[data-c]').forEach(r=>{const c=+r.dataset.c,a=+r.querySelector('.q').value||0,k=+r.querySelector('.k').value||0,l=+r.querySelector('.l').value||0,v=a>0&&k>0?Math.round(a*(1+l/100)*k):0;q[c]=a;y[c]=v;r.querySelector('.yd').textContent=v?f(v):'-'});return{q,y}};
+calc=()=>{const q={},y={};document.querySelectorAll('#gs tr[data-c]').forEach(r=>{const c=+r.dataset.c,a=+r.querySelector('.q').value||0,k=+r.querySelector('.k').value||0,l=+r.querySelector('.l').value||0,v=a>0&&k>0?xr(a*(1+l/100)*k):0;q[c]=a;y[c]=v;r.querySelector('.yd').textContent=v?f(v):'-'});return{q,y}};
 $('#df').onclick=e=>{const a=e.target.closest('[data-a]'),x=e.target.closest('[data-x]');if(a&&!a.disabled){const g=a.dataset.a,I=c=>`<td><input type="number" min="0" step="any" class="${c}"></td>`;$('#gs').insertAdjacentHTML('beforeend',`<div class="pg" data-g="${g}"><div class="pgh"><b>${g}</b><button class="btn" type="button" data-x="${g}">Remove</button></div><div class="pod tw"><table><thead><tr><th>Type</th><th>Garment quantity</th><th>Consumption</th><th>Loss (%)</th><th>Yds</th><th>Price</th></tr></thead><tbody>${G[g].map(([c,n])=>`<tr data-c="${c}"><td class="g">${esc(n)}</td>${I('q')}${I('k')}<td><input type="number" min="0" step="any" class="l" value="${/^BODY/.test(n)?1.5:2}"></td><td class="yd">-</td>${I('pr')}</tr>`).join('')}</tbody></table></div></div>`);sync()}
  if(x){$('#gs [data-g="'+x.dataset.x+'"]').remove();sync();calc()}};
 $('#df').oninput=calc;$('#fc').onclick=()=>$('#dg').close();
@@ -355,7 +355,7 @@ $('#fs').onclick=()=>{const er=t=>{$('#ae').textContent=t},sc=$('#pt2').value=='
  const pos=R.findIndex(r=>r[0]==(sc=='C'?'TOTAL COLOR (YDS)':'TOTAL ORDER (YDS)'));row.T=cgT();row.PR=cgP();R.splice(pos,0,row);for(let c=3;c<=16;c++)cgAdj(sc,c,a.k[c],a.q[c]);
  NEWR=pos;$('#dg').close();gp();$('#ps').textContent='Added '+po+' to '+(sc=='C'?'color greige POs':'orders out')};
 $('#dg').showModal();$('#p1').focus()}
-const r4=v=>Math.round(v*1e4)/1e4,tv=(t,w)=>r4(Math.max(t[3],Math.round(t[0]*t[1]*t[2]))*w);
+const r4=v=>Math.round(v*1e4)/1e4,xr=v=>Math.round(+v.toFixed(6)),tv=(t,w)=>r4(Math.max(t[3],xr(t[0]*t[1]*t[2]))*w);
 function TM(r,c,lb,dl,ro,ys){const T=r.T&&r.T[c],ts=T?T.t:[],fx=T?T.f:(+r[c]||0),ip=(k,v)=>`<td><input type="number" min="0" step="any" class="${k}" value="${v}"></td>`,
  row=(t,n)=>`<tr class="tm" data-c="${c}" data-m="${t?t[3]:0}"><td class="g">${n?'':esc(lb)}</td>${ip('tq',t?t[0]:'')}${ip('tl',t?+((t[1]-1)*100).toFixed(4):dl)}${ip('tc',t?t[2]:'')}${ys?'<td class="yd">-</td>':''}<td class="kg">-</td>${n?'<td></td>':`<td><input type="number" min="0" step="any" class="pr" data-c="${c}" value="${r.PR&&r.PR[c]||''}"></td>`}</tr>`;
  if(ro)return`<tr class="fx" data-c="${c}" data-f="${r[c]||0}"><td class="g">${esc(lb)} · sum of colors</td><td colspan="3"></td>${ys?'<td></td>':''}<td class="kg">${f(r[c]||0)}</td><td></td></tr>`;
@@ -363,7 +363,7 @@ function TM(r,c,lb,dl,ro,ys){const T=r.T&&r.T[c],ts=T?T.t:[],fx=T?T.f:(+r[c]||0)
 function tmSec(r,gs,dl,u,sub){return gs.map(([g,ls])=>`<h3 class="fg">${g}</h3><div class="pod tw"><table><thead><tr><th>Type</th><th>Garment quantity</th><th>Loss (%)</th><th>Cons</th>${u=='Kgs'?'<th>Yds</th>':''}<th>${u}</th><th>Price</th></tr></thead><tbody>${ls.map(([c,lb])=>TM(r,c,lb,dl(lb),sub&&c==4,u=='Kgs')).join('')}</tbody></table></div>`).join('')}
 function osSec(r,cs){const R=DATA['Order Status'].rows,y=r[39]?r[39].ty=='Yarn':R.indexOf(r)<R.findIndex(x=>x[1]===''&&x[0]!==''),sub=!y&&[5,6,7,8,9].some(c=>r.T&&r.T[c]&&r.T[c].t.length);return tmSec(r,Object.keys(GR).map(g=>[g,cs.map((p,i)=>[p,i]).filter(([p,i])=>p[0]==g&&!(y&&i>=1&&i<=5)).map(([p,i])=>[4+i,p[1].replace(/\s+/g,' ')])]),lb=>/BODY/.test(lb)?1.5:2,'Kgs',sub)}
 function tmInit(cg){const calc=()=>{let t=0,b=0,rb=0;const e=[...document.querySelectorAll('#df .tm')],sub=!cg&&e.some(x=>+x.dataset.c>=5&&+x.dataset.c<=9);
- e.forEach(x=>{const c=+x.dataset.c,q=+x.querySelector('.tq').value,k=+x.querySelector('.tc').value,l=+x.querySelector('.tl').value||0,y=q>0&&k>0?Math.max(+x.dataset.m,Math.round(q*(1+l/100)*k)):0,v=y*TW(c),yc=x.querySelector('.yd');if(yc)yc.textContent=y?f(y):'-';x.querySelector('.kg').textContent=v?f(v):'-';
+ e.forEach(x=>{const c=+x.dataset.c,q=+x.querySelector('.tq').value,k=+x.querySelector('.tc').value,l=+x.querySelector('.tl').value||0,y=q>0&&k>0?Math.max(+x.dataset.m,xr(q*(1+l/100)*k)):0,v=y*TW(c),yc=x.querySelector('.yd');if(yc)yc.textContent=y?f(y):'-';x.querySelector('.kg').textContent=v?f(v):'-';
   if(cg)cgC(1).includes(c)?b+=v:rb+=v;else if(CT(c-4)&&!(c==4&&sub)||(sub&&c>=5&&c<=9))t+=v});
  document.querySelectorAll('#df .fx').forEach(x=>{const c=+x.dataset.c,v=+x.dataset.f;if(cg)cgC(1).includes(c)?b+=v:rb+=v;else if(CT(c-4)&&!(c==4&&sub))t+=v});
  if(cg){$('#vb').textContent=f(b);$('#vr').textContent=f(rb)}else $('#vt').textContent=f(t)};
@@ -413,10 +413,9 @@ function osRecalc(){
  R.forEach(r=>{const ky=r[0]+'|'+r[1],L=OSM[ky];if(!r[39]&&L)pm.set(r,L[nk[ky]=(nk[ky]==null?0:nk[ky]+1)])});
  const pc=(r,c)=>{if(r.T&&r.T[c]&&r.T[c].t.length)return tq(r,c);const m=pm.get(r);return(m&&m.p&&m.p[c-4])||0},
   stK={},usK={},stP={},usP={},z=()=>Array(17).fill(0),sk=(rows,j)=>rows.reduce((a,r)=>a+(+r[4+j]||0),0);
- for(const r of [...ry,...ro]){if(!r.T)continue;
-  const put=(c,v)=>{v=r4(v);const d=v-(+r[c]||0);if(!d)return;r[c]=v;if(CT(c-4))r[21]=r4((+r[21]||0)+d);if(r[39]&&r[39].k)r[39].k[c-4]=v};
-  for(let c=4;c<=20;c++)if(r.T[c]&&r.T[c].t.length)put(c,tn(r.T[c],AF[c-4]));
-  const sub=[5,6,7,8,9].filter(c=>r.T[c]&&r.T[c].t.length);if(sub.length&&!r.T[4])put(4,[5,6,7,8,9].reduce((a,c)=>a+(+r[c]||0),0))}
+ /* one-time sync of 4 Kgs cells with the corrected 261211 Excel (fixes values left by earlier versions) */
+ for(const[po,c,bad,good]of[['Y26FWWAFFLE-018',16,1732.464,1732.04],['347H038 GREIGEOUT-002',10,6799.881,6800.272],['Y27SSWAFFLE-012',18,4323.813,4324.19],['Y27SSWAFFLE-023',15,18941.234,18941.611]])
+  for(const r of [...ry,...ro])if(r[1]===po&&Math.abs(r[c]-bad)<5e-4){r[c]=good;r[21]=r4((+r[21]||0)+good-bad);if(r[39]&&r[39].k)r[39].k[c-4]=good}
  const X=CGX;XU={};
  for(const j of OSJ){const cs=O2C[j]||[];
   stK[j]=cs.reduce((a,c)=>a+(X.bal[c]?Math.round(X.st27[c]):0),0)*AF[j];
