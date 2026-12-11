@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HELIX · 27SS Fabric Control</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="helix-build" content="2026-12-10.07">
+<meta name="helix-build" content="2026-12-10.03">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap">
 <style>
@@ -175,7 +175,7 @@ body.booting>nav,body.booting>main,body.booting>#nt{display:none!important}
 .pr-u .pr-av{width:34px;height:34px;font-size:13px}
 .pr-u .pr-av::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:var(--ok);border:2px solid var(--card)}
 .pr-u.pr-aw .pr-av::after{background:var(--warn)}.pr-u.pr-aw .pr-i{opacity:.65}
-.pr-i{min-width:0;flex:1}.pr-i b{display:flex;align-items:baseline;font-size:13.5px;min-width:0}.pr-n{min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pr-i b em,.pr-i b .pr-ed{flex:none;white-space:nowrap}
+.pr-i{min-width:0;flex:1}.pr-i b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pr-i b em{font-style:normal;font-weight:500;color:var(--mut);font-size:11.5px;margin-left:6px}
 .pr-i small{display:block;color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pr-pp{font-size:11.5px;border:1px solid var(--line);border-radius:7px;padding:2px 8px;white-space:nowrap;color:var(--mut);max-width:120px;overflow:hidden;text-overflow:ellipsis}
@@ -224,7 +224,7 @@ function nav(){$('#nav').innerHTML='<div class="logo"><img src="data:image/png;b
 const FMD=ST.FMD;for(const k in FMD)for(const ri in FMD[k])DATA[k].rows[ri].T=FMD[k][ri];const PRD=ST.PRD;for(const k in PRD)for(const ri in PRD[k])DATA[k].rows[ri].PR=PRD[k][ri];delete DATA['Price'];let TW=()=>1;
 const SDT=DATA['Order Status'].rows.slice(1,16).map(r=>r.slice(25,39)),SDH=DATA['Order Status'].rows[0].slice(26,38);let NEWR=-1;
 const RED=ST.RED;
-function gp(){recalc();const k=page,d=DATA[k],os=k=='Order Status',nc=os?25:23,cs=d.cols.slice(0,nc),RS=new Set((RED[k]||[]).map(x=>x[0]+'_'+x[1])),
+function gp(){recalcAll();const k=page,d=DATA[k],os=k=='Order Status',nc=os?25:23,cs=d.cols.slice(0,nc),RS=new Set((RED[k]||[]).map(x=>x[0]+'_'+x[1])),
  L=cs.map(c=>{const p=c[0].split(' · ');return{g:p[0],l:p.slice(1).join(' · ').replace(/\s+/g,' '),t:c[1]}}),ax=L.filter(x=>x.g=='AX').length,
  V=L.map((x,i)=>i).filter(i=>!(os&&i>=5&&i<=9)),G=[];V.forEach(i=>{const x=L[i],g=G[G.length-1];if(g&&g[0]==x.g)g[1]++;else G.push([x.g,1,i])});const gs=new Set(G.map(g=>g[2])),
  AC={SOLID:'--s1',HTR:'--s2','HTR LIKE':'--s4',TOTAL:'--nav'},ti=L.findIndex(x=>x.g=='TOTAL'),
@@ -352,6 +352,63 @@ function tmInit(cg){const calc=()=>{let t=0,b=0,rb=0;const e=[...document.queryS
 function tmRead(){const T={};let bad=0;document.querySelectorAll('#df .tm').forEach(e=>{const c=+e.dataset.c,q=e.querySelector('.tq').value,k=e.querySelector('.tc').value,l=+e.querySelector('.tl').value||0;if(q===''&&k==='')return;if(!(+q>0)||!(+k>0)){bad=1;return}(T[c]=T[c]||{t:[],f:0}).t.push([+q,1+l/100,+k,+e.dataset.m])});
  document.querySelectorAll('#df .fx').forEach(e=>{const c=+e.dataset.c;(T[c]=T[c]||{t:[],f:0}).f=+e.dataset.f});if(bad){alert('Enter both garment quantity and cons on every line (or clear both).');return null}return T}
 const tq=(r,c)=>r.T&&r.T[c]?r.T[c].t.reduce((s,t)=>s+t[0],0):0,tn=(x,w)=>x?x.f+x.t.reduce((s,t)=>s+tv(t,w),0):0;
+/* ===== AUTO FORMULAS · Color Greige & Order Status (logic of the Excel file) =====
+   Color Greige : TOTAL COLOR / TOTAL ORDER (yds, pcs), 26FW STOCK TRANSFER (top-down FIFO),
+                  27SS STOCK (yds) = color - order - 26FW stock, STOCK PCS (standard ratio) = (26FW + 27SS)/ratio,
+                  BALANCE (PCS) = color pcs - order pcs, CONS * LOSS = 27SS stock yds / balance pcs
+   Order Status : 27SS STOCK COLOR GREIGE, 26FW TRANSFER USAGE (from the 26FW rows of Color Greige), TOTAL / BALANCE (KGS, PCS) */
+const CGBODY=[3,5,7,9,10,11,13,15],CGRIB=[4,6,8,12,14,16],CGCOLS=[3,4,5,6,7,8,9,10,11,12,13,14,15,16],
+ CGRATIO=[1.1*1.015,.13*1.02,1.1*1.015,.13*1.02,1.1*1.015,.13*1.02,1.18*1.015,1.18*1.015,1.18*1.015,.13*1.02,1.1*1.015,.13*1.02,1.1*1.015,.13*1.02],
+ O2C={0:[3,5,13,15],6:[9],7:[10],8:[11],9:[4,6,12,14,16],11:[7],12:[8]},   // Order Status column j <- Color Greige columns
+ OSJ=[0,6,7,8,9,10,11,12,13,14,15,16],PCSJ=[0,6,7,8,11,14];
+let XU={},CGX=null;
+function recalcAll(){try{cgRecalc();osRecalc()}catch(e){console.error('auto formulas',e)}}
+function cgRecalc(){
+ const R=DATA['Color Greige'].rows,nm=r=>r[1]!=null&&r[1]!=='',lb=n=>R.findIndex(r=>r[0]==n&&!nm(r));
+ const i0=lb('TOTAL COLOR (YDS)'),i1=lb('TOTAL COLOR (PCS)'),i2=lb('TOTAL ORDER (YDS)');if(i0<0||i1<0||i2<0)return;
+ const rc=R.slice(0,i0).filter(nm),ro=R.slice(i1+1,i2).filter(nm),nc={},pm=new Map();
+ R.forEach(r=>{const n=String(r[1]==null?'':r[1]),a=r[23],ky=r[0]+'|'+n,L=CGM[ky];if(n===''||a)return;if(L)pm.set(r,L[nc[ky]=(nc[ky]==null?0:nc[ky]+1)])});
+ const pc=(r,c)=>{if(r.T&&r.T[c]&&r.T[c].t.length)return tq(r,c);const m=pm.get(r);return(m&&m.p&&m.p[c])||0},
+  y=(r,c)=>+r[c]||0,is26=r=>/TRANSFERRED/i.test(r[21]||'')||/346F|F064/i.test(r[1]||''),X={sup26y:{},sup26p:{},st26:{},st27:{},bal:{}},
+  V={cy:{},cp:{},oy:{},op:{},s26:{},s27:{},sp:{},bl:{},cl:{}};
+ for(const c of CGCOLS){
+  const cy=rc.reduce((a,r)=>a+y(r,c),0),cp=rc.reduce((a,r)=>a+pc(r,c),0),oy=ro.reduce((a,r)=>a+y(r,c),0),op=ro.reduce((a,r)=>a+pc(r,c),0);
+  let rem=Math.max(oy,0),s26=0,sy=0,sp26=0;
+  for(const r of rc){const v=Math.max(y(r,c),0),u=Math.min(rem,v);rem-=u;if(is26(r)){s26+=v-u;sy+=v;sp26+=pc(r,c)}}   // top-down: orders consume the rows from the top
+  const s27=cy-oy-s26,bl=cp-op;
+  V.cy[c]=cy;V.cp[c]=cp;V.oy[c]=oy;V.op[c]=op;V.s26[c]=s26;V.s27[c]=s27;V.sp[c]=(s26+s27)/CGRATIO[c-3];V.bl[c]=bl;V.cl[c]=bl?s27/bl:0;
+  X.sup26y[c]=sy;X.sup26p[c]=sp26;X.st26[c]=s26;X.st27[c]=s27;X.bal[c]=bl}
+ const put=(n,o,tot)=>{let i=lb(n);if(i<0){if(n!='26FW STOCK TRANSFER (YDS)')return;const j=lb('TOTAL ORDER (PCS)');if(j<0)return;R.splice(j+1,0,Array(R[j].length).fill(''));R[j+1][0]=n;i=j+1}
+  const r=R[i];for(const c of CGCOLS)r[c]=o[c];if(tot){r[17]=CGBODY.reduce((a,c)=>a+o[c],0);r[18]=CGRIB.reduce((a,c)=>a+o[c],0)}};
+ put('TOTAL COLOR (YDS)',V.cy,1);put('TOTAL COLOR (PCS)',V.cp,1);put('TOTAL ORDER (YDS)',V.oy,1);put('TOTAL ORDER (PCS)',V.op,1);
+ put('26FW STOCK TRANSFER (YDS)',V.s26,1);put('27SS STOCK COLOR GREIGE (YDS)',V.s27,1);put('27SS STOCK COLOR GREIGE (PCS) (STANDARD RATIO)',V.sp,1);
+ put('BALANCE (PCS)',V.bl,1);put('CONS * LOSS',V.cl,0);
+ CGX=X}
+function osRecalc(){
+ if(!CGX)return;
+ const R=DATA['Order Status'].rows,nm=r=>r[1]!=null&&r[1]!=='',ix=n=>R.findIndex(r=>r[0]==n&&!nm(r)),
+  iYK=ix('TOTAL GREIGE YARN (KGS)'),iYP=ix('TOTAL GREIGE YARN (PCS)'),iST=ix('27SS STOCK COLOR GREIGE'),iUS=ix('26FW TRANSFER USAGE'),
+  iOK=ix('TOTAL ORDER (KGS)'),iOP=ix('TOTAL ORDER (PCS)'),iBK=ix('BALANCE (KGS)'),iBP=ix('BALANCE (PCS)');
+ if([iYK,iYP,iST,iUS,iOK,iOP,iBK,iBP].some(i=>i<0))return;
+ const ry=R.slice(0,iYK).filter(nm),ro=R.slice(iYP+1,iST).filter(nm),nk={},pm=new Map();
+ R.forEach(r=>{const ky=r[0]+'|'+r[1],L=OSM[ky];if(!r[39]&&L)pm.set(r,L[nk[ky]=(nk[ky]==null?0:nk[ky]+1)])});
+ const pc=(r,c)=>{if(r.T&&r.T[c]&&r.T[c].t.length)return tq(r,c);const m=pm.get(r);return(m&&m.p&&m.p[c-4])||0},
+  stK={},usK={},stP={},usP={},z=()=>Array(17).fill(0),sk=(rows,j)=>rows.reduce((a,r)=>a+(+r[4+j]||0),0);
+ const X=CGX;XU={};
+ for(const j of OSJ){const cs=O2C[j]||[];
+  stK[j]=cs.reduce((a,c)=>a+(X.bal[c]?Math.round(X.st27[c]):0),0)*AF[j];
+  usK[j]=cs.reduce((a,c)=>a+(X.sup26y[c]-X.st26[c]),0)*AF[j];
+  stP[j]=cs.reduce((a,c)=>a+X.bal[c],0);
+  usP[j]=Math.round(cs.reduce((a,c)=>a+Math.round(X.sup26p[c]-X.st26[c]/CGRATIO[c-3]),0));XU[j]=usP[j]}
+ const set=(i,f,tot)=>{const r=R[i];for(let j=0;j<17;j++)r[4+j]=OSJ.includes(j)?f(j):0;r[21]=tot(r)},
+  tK=r=>OSJ.reduce((a,j)=>a+(+r[4+j]||0),0),tP=r=>PCSJ.reduce((a,j)=>a+(+r[4+j]||0),0);
+ set(iYK,j=>sk(ry,j),r=>ry.reduce((a,x)=>a+(+x[21]||0),0));
+ set(iYP,j=>ry.reduce((a,r)=>a+pc(r,4+j),0),tP);
+ set(iST,j=>stK[j],tK);set(iUS,j=>usK[j],tK);
+ set(iOK,j=>sk(ro,j)+stK[j],tK);
+ set(iOP,j=>ro.reduce((a,r)=>a+pc(r,4+j),0)+stP[j],tK);
+ set(iBK,j=>{const v=R[iYK][4+j]-(R[iOK][4+j]-R[iUS][4+j]);return j==6||j==12?Math.round(v):v},tK);
+ set(iBP,j=>R[iYP][4+j]-(R[iOP][4+j]-usP[j]),tP)}
 function osSave(ri,r,a){const R=DATA['Order Status'].rows,ty=a?a.ty:(ri<R.findIndex(x=>x[1]===''&&x[0]!=='')?'Yarn':'Ship Out'),T=tmRead();if(!T)return 0;
  if(ty!='Yarn'&&[5,6,7,8,9].some(c=>T[c]&&T[c].t.length))T[4]={t:[5,6,7,8,9].flatMap(c=>T[c]?T[c].t:[]),f:0};
  for(let c=4;c<=20;c++){if(ty=='Yarn'&&c>=5&&c<=9)continue;const nk=tn(T[c],AF[c-4]),nq=T[c]?T[c].t.reduce((s,t)=>s+t[0],0):0,ok=+r[c]||0,oq=tq(r,c);osAdj(ty,c-4,nk-ok,nq-oq);r[c]=nk;if(CT(c-4))r[21]=(+r[21]||0)+nk-ok;if(a){a.k[c-4]=nk;a.q[c-4]=nq}}
@@ -474,34 +531,7 @@ function pView(i){const x=i==null?null:SPD[i],nm=PCL.flatMap(([g,l])=>l.map(y=>g
 
 
 function go(p){if(p[0]=='_')return;page=p;q=sf='';$('#nav').classList.remove('open');render()}
-/* ===== AUTO RECALC — mirrors the agreed Excel logic. Detail rows -> totals/stock/balance, summed top to bottom (no date FIFO). Idempotent: runs on load and after every add/edit/delete. ===== */
-const RC_SUM=(R,a,b,fn)=>{let s=0;for(let i=a;i<b;i++)if(R[i][1]!==''&&R[i][1]!=null)s+=fn(R[i])||0;return s};
-function cgRecalc(){const R=DATA['Color Greige'].rows,ix=n=>R.findIndex(r=>r[0]==n),
- iC=ix('TOTAL COLOR (YDS)'),iCP=ix('TOTAL COLOR (PCS)'),iO=ix('TOTAL ORDER (YDS)'),iOP=ix('TOTAL ORDER (PCS)'),iTr=ix('26FW STOCK TRANSFER (YDS)'),iSY=ix('27SS STOCK COLOR GREIGE (YDS)'),iSP=ix('27SS STOCK COLOR GREIGE (PCS) (STANDARD RATIO)'),iB=ix('BALANCE (PCS)'),iR=ix('CONS * LOSS');
- if([iC,iCP,iO,iOP,iTr,iSY,iSP,iB,iR].some(i=>i<0))return;
- const body=c=>cgC(1).includes(c),cons=c=>body(c)?(c>=9&&c<=11?1.18:1.1):0.13,loss=c=>body(c)?1.015:1.02,pr=()=>iC; // 1.18 for #01 58/63/64 (agreed)
- for(let c=3;c<=16;c++){
-  const cy=RC_SUM(R,0,iC,r=>+r[c]),cp=RC_SUM(R,0,iC,r=>tq(r,c)),oy=RC_SUM(R,iCP+1,iO,r=>+r[c]),op=RC_SUM(R,iCP+1,iO,r=>tq(r,c)),tr=+R[iTr][c]||0;
-  R[iC][c]=cy;R[iCP][c]=cp;R[iO][c]=oy;R[iOP][c]=op;
-  const st=cy-oy-tr;R[iSY][c]=st;R[iSP][c]=(st+tr)/cons(c)/loss(c);R[iB][c]=cp-op;R[iR][c]=R[iB][c]?st/R[iB][c]:0}
- for(const i of[iC,iCP,iO,iOP,iTr,iSY,iSP,iB]){R[i][17]=cgC(1).reduce((x,c)=>x+(+R[i][c]||0),0);R[i][18]=cgC(0).reduce((x,c)=>x+(+R[i][c]||0),0)}
- for(let i=0;i<iC;i++)if(R[i][1]!==''){R[i][17]=cgC(1).reduce((x,c)=>x+(+R[i][c]||0),0);R[i][18]=cgC(0).reduce((x,c)=>x+(+R[i][c]||0),0)}
- for(let i=iCP+1;i<iO;i++)if(R[i][1]!==''){R[i][17]=cgC(1).reduce((x,c)=>x+(+R[i][c]||0),0);R[i][18]=cgC(0).reduce((x,c)=>x+(+R[i][c]||0),0)}}
-function osRecalc(){const R=DATA['Order Status'].rows,ix=n=>R.findIndex(r=>r[0]==n),
- iY=ix('TOTAL GREIGE YARN (KGS)'),iYP=ix('TOTAL GREIGE YARN (PCS)'),iS=ix('27SS STOCK COLOR GREIGE'),iT=ix('26FW TRANSFER USAGE'),iO=ix('TOTAL ORDER (KGS)'),iOP=ix('TOTAL ORDER (PCS)'),iB=ix('BALANCE (KGS)'),iBP=ix('BALANCE (PCS)'),
- CG=DATA['Color Greige'].rows,g=n=>CG.find(r=>r[0]==n),cb=g('BALANCE (PCS)'),cr=g('CONS * LOSS');
- if([iY,iYP,iS,iT,iO,iOP,iB,iBP].some(i=>i<0)||!cb||!cr)return;
- const TRP=[63412,0,0,0,0,0,0,0,22463,136524,0,0,0,0,0,0,0],MP={0:[3,5,13,15],6:[9],8:[11],9:[4,6,12,14,16],11:[7],12:[8]},ship0=R.findIndex((r,i)=>i>iYP&&r[1]!==''&&r[1]!=null);
- let sk=Array(17).fill(0),sq=Array(17).fill(0);for(const j in MP){sq[j]=MP[j].reduce((x,c)=>x+(+cb[c]||0),0);sk[j]=MP[j].reduce((x,c)=>x+Math.round((+cb[c]||0)*(+cr[c]||0)),0)*AF[j]}
- const S=R[iS];for(let j=0;j<17;j++)S[4+j]=sk[j];S[21]=sk.reduce((x,v,j)=>x+(CT(j)?v:0),0);
- for(let i=0;i<R.length;i++){const r=R[i];if(r[1]!==''&&r[1]!=null&&i!=iS&&i!=iT)r[21]=Array.from({length:17},(_,j)=>CT(j)?+r[4+j]||0:0).reduce((a,b)=>a+b,0)}
- S[21]=sk.reduce((x,v,j)=>x+(CT(j)?v:0),0);
- for(let j=0;j<17;j++){if(j>=1&&j<=5)continue;const c=4+j,yk=RC_SUM(R,0,iY,r=>+r[c]),yq=RC_SUM(R,0,iY,r=>tq(r,c)),ok=RC_SUM(R,ship0,iS,r=>+r[c])+sk[j],oq=RC_SUM(R,ship0,iS,r=>tq(r,c))+sq[j],tk=+R[iT][c]||0,tp=tq(R[iT],c)||TRP[j];
-  R[iY][c]=yk;R[iYP][c]=yq;R[iO][c]=ok;R[iOP][c]=oq;R[iB][c]=yk-(ok-tk);R[iBP][c]=yq-(oq-tp)}
- for(const i of[iY,iO,iB])R[i][21]=Array.from({length:17},(_,j)=>CT(j)?+R[i][4+j]||0:0).reduce((a,b)=>a+b,0);for(const i of[iYP,iBP])R[i][21]=[0,6,7,8,11,14].reduce((a,j)=>a+(+R[i][4+j]||0),0);R[iOP][21]=Array.from({length:17},(_,j)=>CT(j)?+R[iOP][4+j]||0:0).reduce((a,b)=>a+b,0)}
-function recalc(){cgRecalc();osRecalc()}
-
-function render(){recalc();nav();const a=$('#act');a.innerHTML='';
+function render(){recalcAll();nav();const a=$('#act');a.innerHTML='';
  if(page=='Dashboard')dash();else if(CBP[page])cb();else if(page=='Fabric Balance')fb();else if(page=='Price')price();else if(page=='Order Status'||page=='Color Greige')gp();else if(page=='Shipment')shPage();else if(PG[page])sheet();else{$('#pt').textContent=page;$('#ps').textContent='';$('#v').innerHTML=`<div class="card empty"><h2>${page} is next in the port</h2><p>This page keeps the same data and actions as the Excel sheet. Layout follows the cards on Dashboard and Order Status.</p></div>`}}
 const Y={"AD&EH":[0,0],"B&F":[0,0],"C&G":[0,0],"D (#54)":[0,0]},z=v=>v?f(v):'-';
 const ICO={grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',bars:'M5 20V10M12 20V4M19 20v-7',clip:'M9 3h6v4H9zM7 5H5v16h14V5h-2M9 12h6M9 16h6',doc:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',box:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',pal:'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a4 4 0 0 0 4-4c0-5-4-10-9-10z',db:'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6',tag:'M3 12V4h8l10 10-8 8zM7.5 8.5h.01',truck:'M2 6h11v10H2zM13 9h4l4 4v3h-8zM6 19h.01M17 19h.01',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6'};
@@ -512,6 +542,7 @@ function blk(t,h,rows,hl){const sm=h.map((_,i)=>rows.reduce((a,r)=>a+r[i+1],0)),
 /* Dashboard: every figure is recomputed from live data (same rules as the Excel Dashboard sheet) each time the page opens */
 let PC=[];
 function dashSync(){
+ recalcAll();
  const rows=k=>(DATA[k]||{rows:[]}).rows,num=v=>+v||0,sumI=(k,i)=>rows(k).reduce((a,r)=>a+num(r[i]),0),
   cols=k=>(DATA[k]||{cols:[]}).cols.map(c=>c[0]),
   sumN=(k,t)=>{const c=cols(k),i=c.indexOf(t);return i<0?0:sumI(k,i)},
@@ -527,7 +558,7 @@ function dashSync(){
   ta=[sumP(T38,'SOLID · '),sumP(T38,'HTR · '),sumP(T38,'OFF WHITE · '),0],tb=[sumP(T51,'SOLID · '),sumP(T51,'HTR · '),sumP(T51,'OFF WHITE · '),sumP(T51,'HTR LIKE · ')];
  // Yarn / color greige / shipped out / official (sheet Order Status, Color Greige, Fabric Balance)
  const C=cbCalc('PCS'),X=C._x,A=fbCalc(null),
-  UQ={0:63523,8:22463}, /* garment pcs inside Order Status row "26FW TRANSFER USAGE" (H90, P90 of the Excel file); added back to stock yarn */
+  UQ=XU, /* garment pcs of Order Status row "26FW TRANSFER USAGE": auto = 26FW supply pcs - 26FW stock transfer pcs (Color Greige); added back to stock yarn */
   uj=[[0],[11],[6,7,8],[14]];
  S.forEach((s,g)=>{
   const k=GK[g],y27=at(C.H038['GREIGE YARN'],k)+at(C.H051['GREIGE YARN'],k),y26=at(X.y26,k);
@@ -603,8 +634,6 @@ const cc=u=>{u=String(u).trim().toUpperCase();if(!CTRY[u]&&!AL[u])u=u.replace(/^
   DATA[k+'::TBO / PO']=DATA[k+'::TBO / PO']||{cols:tc,rows:d.rows.filter(r=>r[c.t0]!=='').map(r=>ti.map(i=>r[i])),qi:qi,ql:'TBO total qty',ctr:1,qt:qi,qc:R(c.qs,c.qt).map(i=>ti.indexOf(i)),kpi:gq};
   delete DATA[k]}})();
 (function(){for(const[k,g]of[['H038','USVN'],['H038','CBUS'],['H051','CBUS']]){const d=DATA[k+' Summary::TBO / PO'];if(!d||d.cols.some(c=>c[0]==g+' · INSPECTION FEE'))continue;const i=d.cols.findIndex(c=>c[0]==g+' · HANDLING CHARGE');if(i<0)continue;d.cols.splice(i,0,[g+' · INSPECTION FEE','n']);d.rows.forEach(r=>r.splice(i,0,''))}})();
-/* TBO / PO summary: add a TOTAL card (same as FBO), summed from QTY · TOTAL over the filtered rows */
-(function(){for(const k of['H038 Summary::TBO / PO','H051 Summary::TBO / PO']){const d=DATA[k];if(!d||!d.kpi||d.qt==null||d.kpi.some(x=>x[1]=='TOTAL'))continue;d.kpi.push([d.qt,'TOTAL',null])}})();
 let tab,fl={},so=null,vw='table',pg=0;
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'),lab=k=>k.split('::')[1]||k,nm=c=>c[0].split(' · '),
 fx=v=>Number.isInteger(v)||Math.abs(v)>=1000?f(v):String(+v.toFixed(3)),cell=(v,t,n)=>v===''?'':t=='n'&&typeof v=='number'?(/ppid|plan number|plan id/i.test(n||'')?String(v):fx(v)):esc(typeof v=='string'&&/^\d{4}-\d\d-\d\d \d\d:\d\d/.test(v)?v.slice(0,10):v);
@@ -1169,10 +1198,10 @@ function leave(){
   return fetch(CFG.SUPABASE_URL+'/rest/v1/rpc/helix_leave',{method:'POST',keepalive:true,headers:{apikey:CFG.SUPABASE_ANON_KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_client:CID})}).catch(()=>{})}
 function drawPres(){
   const el=$('pres');if(!el||presOff)return;
-  const nm=u=>u.name||nameOf(u.email),by={};online.forEach(o=>{o.email=String(o.email||'').toLowerCase();const u=by[o.email]||(by[o.email]={email:o.email,tabs:0,active:false,seen:'',page:'',name:''});if(o.display_name)u.name=o.display_name;
+  const nm=u=>u.name||nameOf(u.email),by={};online.forEach(o=>{const u=by[o.email]||(by[o.email]={email:o.email,tabs:0,active:false,seen:'',page:'',name:''});if(o.display_name)u.name=o.display_name;
     u.tabs++;if(o.state==='active'){if(!u.active||o.last_seen>u.seen)u.page=o.page;u.active=true}else if(!u.active&&o.last_seen>u.seen)u.page=o.page;
     if(o.last_seen>u.seen)u.seen=o.last_seen});
-  const me=String((session&&session.email)||'').toLowerCase(),us=Object.values(by).sort((a,b)=>(b.email===me)-(a.email===me)||b.active-a.active||nm(a).localeCompare(nm(b)));
+  const me=(session&&session.email)||'',us=Object.values(by).sort((a,b)=>(b.email===me)-(a.email===me)||b.active-a.active||nm(a).localeCompare(nm(b)));
   if(!us.length){el.hidden=true;return}
   el.hidden=false;
   const av=(u,x)=>'<span class="pr-av'+(x||'')+'" style="--h:'+hueOf(u.email)+'">'+esc(initials(nm(u)))+'</span>',
@@ -1181,14 +1210,14 @@ function drawPres(){
     +'<span class="pr-stk">'+vis.map(u=>av(u)).join('')+(more>0?'<span class="pr-av pr-mo">+'+more+'</span>':'')+'</span>'
     +'<span class="pr-n"><i></i>'+us.length+' online</span></button>'
     +'<div class="pr-pop" role="dialog" aria-label="Users online"'+(presOpen?'':' hidden')+'><div class="pr-ph"><b>Online now</b><span>'+us.length+(us.length===1?' person':' people')+'</span></div>'
-    +us.map(u=>'<div class="pr-u'+(u.active?'':' pr-aw')+'">'+av(u)+'<div class="pr-i">'+(u.email===me&&editing?'<div class="pr-edit"><input class="pr-in" id="prn" maxlength="30" placeholder="Your name" aria-label="Display name" value="'+esc(u.name)+'"><button class="btn p pr-sv" type="button">Save</button></div>':'<b><span class="pr-n" title="'+esc(nm(u))+'">'+esc(nm(u))+'</span>'+(u.email===me?'<em>You</em><button class="pr-ed" type="button">Edit name</button>':'')+'</b>')+'<small>'+esc(u.email)+(u.tabs>1?' · '+u.tabs+' tabs':'')+'</small></div>'
+    +us.map(u=>'<div class="pr-u'+(u.active?'':' pr-aw')+'">'+av(u)+'<div class="pr-i">'+(u.email===me&&editing?'<div class="pr-edit"><input class="pr-in" id="prn" maxlength="30" placeholder="Your name" aria-label="Display name" value="'+esc(u.name)+'"><button class="btn p pr-sv" type="button">Save</button></div>':'<b>'+esc(nm(u))+(u.email===me?'<em>You</em><button class="pr-ed" type="button">Edit name</button>':'')+'</b>')+'<small>'+esc(u.email)+(u.tabs>1?' · '+u.tabs+' tabs':'')+'</small></div>'
       +(u.active&&u.page?'<span class="pr-pp" title="Current page">'+esc(u.page)+'</span>':'<span class="pr-pp">'+(u.active?'Active':'Away')+'</span>')+'</div>').join('')
     +'</div>';
   el.querySelector('.pr-btn').onclick=e=>{e.stopPropagation();presOpen=!presOpen;if(!presOpen)editing=false;drawPres()};
   const ed=el.querySelector('.pr-ed');if(ed)ed.onclick=e=>{e.stopPropagation();editing=true;drawPres();const i=$('prn');if(i){i.focus();i.select()}};
   const inp=$('prn');if(inp){
     const save=async()=>{const v=inp.value.trim();editing=false;
-      try{const r=await api('rpc/helix_set_name',{method:'POST',body:JSON.stringify({p_name:v})});if(!r.ok){let t='';try{t=(await r.text()).slice(0,300)}catch(e){}alert('Could not save the name (HTTP '+r.status+').'+(t?'\n'+t:'')+'\nIf this is a 404, run supabase/presence-names.sql in Supabase.')}}catch(e){}
+      try{const r=await api('rpc/helix_set_name',{method:'POST',body:JSON.stringify({p_name:v})});if(!r.ok)alert('Could not save the name. Run supabase/presence-names.sql in Supabase first.')}catch(e){}
       ping()};
     inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}else if(e.key==='Escape'){e.stopPropagation();editing=false;drawPres()}};
     el.querySelector('.pr-sv').onclick=save}}
