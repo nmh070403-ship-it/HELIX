@@ -413,6 +413,22 @@ th{letter-spacing:.05em}
 #skp .sw i{flex:1}
 #skp b{display:block;font-size:13.5px;line-height:1.2}#skp small{display:block;font-size:11.5px;color:var(--mut);line-height:1.25}
 @media(max-width:520px){#skp{grid-template-columns:1fr}}
+
+/* ===== hover lift: data rows + buttons (all sheets, all styles) ===== */
+:root{--lift-hi:rgba(255,255,255,.22);--lift-lo:rgba(0,0,0,.30);--lift-sh:rgba(0,0,0,.38)}
+:root[data-theme=light]{--lift-hi:rgba(255,255,255,.9);--lift-lo:rgba(0,0,0,.14);--lift-sh:rgba(30,25,15,.30)}
+tbody tr:not(.sec):not(.tot),.gt tr[data-ri],.gt tr[data-g]{transition:transform .14s ease,filter .14s ease}
+tbody tr:not(.sec):not(.tot):hover{position:relative;z-index:1;transform:translateY(-2px);filter:drop-shadow(0 6px 5px var(--lift-sh))}
+tbody tr:not(.sec):not(.tot):hover td{box-shadow:inset 0 1px 0 var(--lift-hi),inset 0 -1px 0 var(--lift-lo)}
+tbody tr:not(.sec):not(.tot):hover td:first-child{box-shadow:inset 0 1px 0 var(--lift-hi),inset 0 -1px 0 var(--lift-lo),inset 2px 0 0 var(--lift-hi)}
+tbody tr:not(.sec):not(.tot):hover td:last-child{box-shadow:inset 0 1px 0 var(--lift-hi),inset 0 -1px 0 var(--lift-lo),inset -2px 0 0 var(--lift-lo)}
+.gt tr.fbo:hover td:first-child{box-shadow:inset 4px 0 var(--s1),inset 0 1px 0 var(--lift-hi),inset 0 -1px 0 var(--lift-lo)}
+.gt tr.fbd:hover td:first-child{box-shadow:inset 4px 0 var(--s3),inset 0 1px 0 var(--lift-hi),inset 0 -1px 0 var(--lift-lo)}
+.btn,.tb,.pr-btn,.sl summary,.oc,nav a,.pager button,#sk{transition:transform .14s ease,box-shadow .14s ease,filter .14s ease}
+.btn:not(:disabled):hover,.tb:hover,.pr-btn:hover,.sl summary:hover,.oc:hover,#sk:hover{transform:translateY(-2px);box-shadow:0 7px 12px -5px var(--lift-sh),inset 0 1px 0 var(--lift-hi),inset 0 -1px 0 var(--lift-lo);filter:brightness(1.06)}
+nav a:hover{transform:translateX(2px);box-shadow:0 5px 9px -5px var(--lift-sh),inset 0 1px 0 var(--lift-hi),inset 0 -1px 0 var(--lift-lo)}
+.btn:not(:disabled):active,.tb:active,.pr-btn:active,.sl summary:active,nav a:active,#sk:active{transform:translateY(0);box-shadow:inset 0 2px 4px var(--lift-sh);filter:none}
+@media(prefers-reduced-motion:reduce){tbody tr:not(.sec):not(.tot):hover,.btn:hover,.tb:hover,nav a:hover{transform:none}}
 </style></head><body class="booting">
 <script>
 /* ===== CONFIG — fill in these two values (Supabase → Project Settings → API) =====
