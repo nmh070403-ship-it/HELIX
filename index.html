@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HELIX · 27SS Fabric Control</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="helix-build" content="2026-12-11.03">
+<meta name="helix-build" content="2026-12-14.03">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&family=Barlow+Condensed:wght@500;600;700&family=Fraunces:opsz,wght@9..144,300..700&family=Outfit:wght@300..600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap"><script>try{var _s=localStorage.getItem("helix.skin");if(_s)document.documentElement.dataset.skin=_s}catch(e){}</script>
 <style>
@@ -686,17 +686,30 @@ function fbCalc(asof){const O=FBO,D=FBX,ok=x=>!asof||!x.d||x.d<=asof,dd=asof?D.f
   U.forEach(u=>{if(u.m>=FBZ||!ok(u.x))return;const o=rdn(u.x.p[i]);t+=asof?Math.max(0,Math.min(o,Math.max(0,Dp-ps(u.m,'p',i,1)))-u.p[i]):Math.min(o,Math.max(0,Da.p[i]-ps(u.m,'p',i)))-u.p[i]});
   s54.push(Math.max(Or-Dp,0)+Og-X);gap.push(Math.max(0,Dp-Or-X)+t)}
  return{U,s54,gap}}
+/* Deduct -> Order allocation by BODY YDS, per color, FIFO from the top of the Order table (same rule as USED in fbCalc) */
+function fbAlloc(){const out=FBX.map(()=>({use:new Map(),short:Array(7).fill(0)}));
+ for(let i=0;i<7;i++){const rem=FBO.map(x=>Math.max(rdn(x.b[i]),0)),taken=[];let m=0;
+  FBX.forEach((d,j)=>{let need=rdn(d.b[i]);
+   while(need<0&&taken.length){const t=taken[taken.length-1],u=Math.min(t[1],-need);t[1]-=u;rem[t[0]]+=u;need+=u;m=Math.min(m,t[0]);if(!t[1])taken.pop()}
+   while(need>0&&m<FBO.length){const u=Math.min(need,rem[m]);if(u>0){rem[m]-=u;need-=u;taken.push([m,u]);const g=out[j].use;g.has(m)||g.set(m,[]);g.get(m).push([i,u])}if(!rem[m])m++}
+   if(need>0)out[j].short[i]=need})}
+ return out}
+function fbOrd(a,d){/* leftovers of 1-2 yds come from rounding: do not list a PO for them */
+ const use=new Map([...a.use].map(([m,l])=>[m,l.filter(([i,u])=>u>2||rdn(d.b[i])<=2)]).filter(([m,l])=>l.length)),l=[...use.keys()].sort((x,y)=>x-y).map(m=>`<div style="white-space:nowrap" title="${use.get(m).map(([i,u])=>esc(FBC[i])+': '+f(u)+' yds').join(' · ')}">${esc(FBO[m].n)}</div>`).join(''),
+ sh=a.short.map((v,i)=>v>2?FBC[i]+': '+f(v):'').filter(Boolean);
+ return(l+(sh.length?`<div class="neg">Short ${esc(sh.join(', '))} yds</div>`:''))||'-'}
 function fbTds(v){let h='';for(const k of 'pbr'){const a=v[k];let s=0;for(let i=0;i<7;i++){const x=a?rdn(a[i]):'';if(x!=='')s+=x;h+=`<td class="${i==0?'gl ':''}${x===0?'z':x<0?'ng':''}">${fbN(x)}</td>`}h+=`<td class="tt${a&&s<0?' ng':''}">${a?fbN(s):''}</td>`}return h}
 function fb(){const A=fbCalc(null),T=L=>({p:[...Array(7).keys()].map(i=>fbS(L,'p',i)),b:[...Array(7).keys()].map(i=>fbS(L,'b',i)),r:[...Array(7).keys()].map(i=>fbS(L,'r',i))}),
- sec=(n,c)=>`<tr class="sec"><td colspan="27">${n}</td></tr>`,tot=(n,v)=>`<tr class="tot"><td class="lb" colspan="3">${n}</td>${fbTds(v)}</tr>`,
+ sec=(n,c)=>`<tr class="sec"><td colspan="28">${n}</td></tr>`,tot=(n,v)=>`<tr class="tot"><td class="lb" colspan="4">${n}</td>${fbTds(v)}</tr>`,
+ al=fbAlloc(),
  tg=x=>/GREIGEOUT/.test(x.n)?'<span class="tg">GREIGEOUT</span>':'',
- rows=(L,t)=>L.map((x,i)=>`<tr class="${t=='O'?'fbo':'fbd'}" data-t="${t}" data-i="${i}"><td class="po">${esc(x.n)}${tg(x)}</td><td class="c">${esc(x.s)}</td><td class="c">${esc(x.d)}</td>${fbTds(x)}</tr>`).join(''),
- ur=A.U.map(u=>`<tr class="fbu"><td class="po">${esc(u.x.n)}</td><td class="c">${esc(u.x.s)}</td><td class="c">${esc(u.x.d)}</td>${fbTds(u)}</tr>`).join(''),
- sr=A.U.map(u=>{const s={};for(const k of 'pbr')s[k]=u[k].map((v,i)=>rdn(u.x[k][i])-v);return`<tr class="fbu"><td class="po">${esc(u.x.n)}</td><td class="c">${esc(u.x.s)}</td><td class="c">${esc(u.x.d)}</td>${fbTds(s)}</tr>`}).join(''),
+ rows=(L,t)=>L.map((x,i)=>`<tr class="${t=='O'?'fbo':'fbd'}" data-t="${t}" data-i="${i}"><td class="po">${esc(x.n)}${tg(x)}</td><td class="c">${esc(x.s)}</td><td class="c">${esc(x.d)}</td>${t=='D'?`<td class="nt">${fbOrd(al[i],x)}</td>`:'<td></td>'}${fbTds(x)}</tr>`).join(''),
+ ur=A.U.map(u=>`<tr class="fbu"><td class="po">${esc(u.x.n)}</td><td class="c">${esc(u.x.s)}</td><td class="c">${esc(u.x.d)}</td><td></td>${fbTds(u)}</tr>`).join(''),
+ sr=A.U.map(u=>{const s={};for(const k of 'pbr')s[k]=u[k].map((v,i)=>rdn(u.x[k][i])-v);return`<tr class="fbu"><td class="po">${esc(u.x.n)}</td><td class="c">${esc(u.x.s)}</td><td class="c">${esc(u.x.d)}</td><td></td>${fbTds(s)}</tr>`}).join(''),
  sm=L=>{const s={};for(const k of 'pbr')s[k]=[0,1,2,3,4,5,6].map(i=>L.reduce((a,u)=>a+u[k][i],0));return s},
  to=T(FBO),td=T(FBX),bal={p:to.p.map((v,i)=>v-td.p[i]),b:to.b.map((v,i)=>v-td.b[i]),r:to.r.map((v,i)=>v-td.r[i])},
  st={};for(const k of 'pbr')st[k]=[0,1,2,3,4,5,6].map(i=>A.U.reduce((a,u)=>a+rdn(u.x[k][i])-u[k][i],0));
- const h1=`<tr class="h1"><th rowspan="2">PO</th><th rowspan="2">Sales #</th><th rowspan="2">Date</th>${['GARMENT PCS','BODY YDS','RIB YDS'].map((g,n)=>`<th class="gl" colspan="8" style="box-shadow:inset 0 3px var(--s${n+1})">${g}</th>`).join('')}</tr>`,
+ const h1=`<tr class="h1"><th rowspan="2">Style #</th><th rowspan="2">Sales #</th><th rowspan="2">Date</th><th rowspan="2">Order</th>${['GARMENT PCS','BODY YDS','RIB YDS'].map((g,n)=>`<th class="gl" colspan="8" style="box-shadow:inset 0 3px var(--s${n+1})">${g}</th>`).join('')}</tr>`,
  h2='<tr class="h2">'+[0,1,2].map(()=>FBC.map((c,i)=>`<th class="${i==0?'gl':''}">${esc(c)}</th>`).join('')+'<th class="tt">TOTAL</th>').join('')+'</tr>';
  $('#pt').textContent='Fabric Balance';$('#ps').textContent='27SS season · Fabric & order control';
  $('#act').innerHTML=`<button class="btn p" id="apo">Add PO</button>`;
@@ -712,14 +725,14 @@ function fbView(t,i){const L=t=='O'?FBO:FBX,x=i==null?null:L[i],raw=x&&!x.T,ip=(
  $('#dg').className='wide';$('#dt').textContent=x?x.n:'Add PO';
  const body=raw?`<thead><tr><th>Color</th><th>Garment PCS</th><th>Body yds</th><th>Rib yds</th></tr></thead><tbody>${FBC.map((c,k)=>`<tr data-k="${k}"><td class="g">${esc(c)}</td>${ip('rp',x.p[k]||'')}${ip('rb',x.b[k]||'')}${ip('rr',x.r[k]||'')}</tr>`).join('')}</tbody>`:
  `<thead><tr><th>Type</th><th>Garment quantity</th><th>Loss (%)</th><th>Cons</th><th>Yds</th></tr></thead><tbody>${[...Array(14).keys()].map(j=>{const k=j%7,b=j<7,e=x&&x.T&&x.T[j];return`<tr data-j="${j}"><td class="g">${esc(FBC[k])} · ${b?'BODY':'RIB'}</td>${ip('tq',e?e[0]:'')}${ip('tl',e?+((e[1]-1)*100).toFixed(4):b?1.5:2)}${ip('tc',e?e[2]:'')}<td class="kg">-</td></tr>`}).join('')}</tbody>`;
- $('#df').innerHTML=`${x?'':'<label>Add to<select id="ft"><option value="O">Order</option><option value="D">Deduct</option></select></label>'}<h3 class="fg">AX</h3><div class="ff"><label>PO<input id="f1" value="${x?esc(x.n):''}"></label><label>Sales #<input id="f2" value="${x?esc(x.s):''}"></label><label>Date<input id="f3" type="date" value="${x?esc(x.d):new Date().toISOString().slice(0,10)}"></label></div>
+ $('#df').innerHTML=`${x?'':'<label>Add to<select id="ft"><option value="O">Order</option><option value="D">Deduct</option></select></label>'}<h3 class="fg">AX</h3><div class="ff"><label>Style #<input id="f1" value="${x?esc(x.n):''}"></label><label>Sales #<input id="f2" value="${x?esc(x.s):''}"></label><label>Date<input id="f3" type="date" value="${x?esc(x.d):new Date().toISOString().slice(0,10)}"></label></div>
  <h3 class="fg">Detail</h3><div class="pod tw"><table>${body}</table></div><p id="ae" role="alert" style="color:var(--bad);margin:10px 0 0;min-height:1.4em"></p>
  <div class="fa">${x?'<button class="btn" id="fd" type="button" style="color:var(--bad)">Delete PO</button>':''}<span style="flex:1"></span><button class="btn" id="fc" type="button">Cancel</button><button class="btn p" id="fs" type="button">${x?'Save changes':'Add PO'}</button></div>`;
  const live=()=>document.querySelectorAll('#df tr[data-j]').forEach(tr=>{const q=+tr.querySelector('.tq').value,c=+tr.querySelector('.tc').value,l=+tr.querySelector('.tl').value||0;tr.querySelector('.kg').textContent=q>0&&c>0?f(rdn(q*(1+l/100)*c)):'-'});
  $('#df').onclick=null;$('#df').oninput=live;live();$('#fc').onclick=()=>$('#dg').close();
  if(x)$('#fd').onclick=e=>{if(!e.target.dataset.s){e.target.dataset.s=1;e.target.textContent='Confirm delete';return}L.splice(i,1);$('#dg').close();fb()};
  $('#fs').onclick=()=>{const n=$('#f1').value.trim(),d=$('#f3').value,p=Array(7).fill(0),b=Array(7).fill(0),r=Array(7).fill(0);let T=null,bad=0;
-  if(!n)return $('#ae').textContent='Enter the PO name.';
+  if(!n)return $('#ae').textContent='Enter the Style #.';
   if(raw)document.querySelectorAll('#df tr[data-k]').forEach(tr=>{const k=+tr.dataset.k;p[k]=+tr.querySelector('.rp').value||0;b[k]=+tr.querySelector('.rb').value||0;r[k]=+tr.querySelector('.rr').value||0});
   else{T=Array(14).fill(null);document.querySelectorAll('#df tr[data-j]').forEach(tr=>{const j=+tr.dataset.j,q=tr.querySelector('.tq').value,c=tr.querySelector('.tc').value,l=+tr.querySelector('.tl').value||0;if(q===''&&c==='')return;if(!(+q>0)||!(+c>0)){bad=1;return}T[j]=[+q,1+l/100,+c];const k=j%7,y=rdn(+q*(1+l/100)*+c);if(j<7){b[k]=y;p[k]=+q}else{r[k]=y;if(!p[k])p[k]=+q}});
    if(bad)return $('#ae').textContent='Enter both garment quantity and cons on every line (or clear both).';if(!T.some(Boolean))return $('#ae').textContent='Enter garment quantity and cons for at least one line.'}
@@ -1563,7 +1576,7 @@ async function exportSnapshot(){
     if(src.indexOf('<body class="booting">')<0)throw new Error('Unexpected app file format.');
     src=src.replace('<body class="booting">',()=>'<body class="booting snap">\n'+snap);
     const a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([src],{type:'text/html'}));a.download='HELIX-snapshot-'+at.replace(/[- :]/g,'').replace(/^(\d{8})(\d{4})$/,'$1-$2')+'.html';
+    a.href=URL.createObjectURL(new Blob([src],{type:'text/html'}));a.download='['+at.slice(2,10).replace(/-/g,'')+'] HELIX.html';
     document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)
   }catch(e){alert('Export failed: '+e.message)}
   finally{b.disabled=false;b.textContent=old}}
