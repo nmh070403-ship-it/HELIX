@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HELIX · 27SS Fabric Control</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="helix-build" content="2026-12-15.09">
+<meta name="helix-build" content="2026-12-15.10">
 <link rel="icon" href="https://nmh070403-ship-it.github.io/HELIX/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="https://nmh070403-ship-it.github.io/HELIX/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="https://nmh070403-ship-it.github.io/HELIX/icon-192.png">
@@ -1545,7 +1545,7 @@ let newVer=false;
 async function checkVer(){
   if(newVer||!BUILD||location.protocol==='file:')return;
   try{
-    const r=await fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const r=await fetch(location.pathname,{cache:'no-cache'});if(!r.ok)return;
     const m=(await r.text()).match(/name="helix-build"\s+content="([^"]+)"/);
     if(m&&m[1]>BUILD)forceReload(m[1])}catch(e){}}
 function forceReload(nb){
