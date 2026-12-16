@@ -669,7 +669,9 @@ function osRecalc(){
  if([iYK,iYP,iST,iUS,iOK,iOP,iBK,iBP].some(i=>i<0))return;
  const ry=R.slice(0,iYK).filter(nm),ro=R.slice(iYP+1,iST).filter(nm),nk={},pm=new Map();
  R.forEach(r=>{const ky=r[0]+'|'+r[1],L=OSM[ky];if(!r[39]&&L)pm.set(r,L[nk[ky]=(nk[ky]==null?0:nk[ky]+1)])});
- const pc=(r,c)=>{if(r.T&&r.T[c]&&r.T[c].t.length)return tq(r,c);const m=pm.get(r);return(m&&m.p&&m.p[c-4])||0},
+ const pc=(r,c)=>{if(r.T&&r.T[c]&&r.T[c].t.length)return tq(r,c);
+  if(c==4){const q=[5,6,7,8,9].reduce((t,i)=>t+tq(r,i),0);if(q)return q}   // Body 1 (SOLID) pcs = sum of its colours (POs made with "Add PO" store only the colours)
+  const m=pm.get(r);return(m&&m.p&&m.p[c-4])||0},
   stK={},usK={},stP={},usP={},z=()=>Array(17).fill(0),sk=(rows,j)=>rows.reduce((a,r)=>a+(+r[4+j]||0),0);
  /* one-time sync of 4 Kgs cells with the corrected 261211 Excel (fixes values left by earlier versions) */
  for(const[po,c,bad,good]of[['Y26FWWAFFLE-018',16,1732.464,1732.04],['347H038 GREIGEOUT-002',10,6799.881,6800.272],['Y27SSWAFFLE-012',18,4323.813,4324.19],['Y27SSWAFFLE-023',15,18941.234,18941.611]])
