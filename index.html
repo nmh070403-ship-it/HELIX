@@ -130,6 +130,8 @@ dialog.wide{width:min(820px,94vw);max-height:88vh;overflow:auto}.ff{display:grid
 .dk tr.tot td{background:var(--tot);font-weight:700}.dk td.hl,.dk th.hl{background:var(--hlbg);color:var(--hlt);font-weight:700}
 .pb{padding:12px 16px 8px}.rw{display:grid;grid-template-columns:70px 1fr 90px;gap:14px;align-items:center;margin:0 0 12px}.rw .tr{height:16px;border-radius:5px;background:var(--line);overflow:hidden}.rw .tr.hatch{background:repeating-linear-gradient(135deg,var(--line) 0 3px,transparent 3px 7px)}.rw .tr b{display:block;height:100%;border-radius:5px}.rw em{font-style:normal;text-align:right;font-weight:600}
 .g3{display:grid;gap:14px;margin-bottom:14px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.15fr)}.g4b{display:grid;gap:14px;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr) minmax(0,.9fr) minmax(0,.7fr)}
+/* equal-height cards: table fills the card so no empty band under TOTAL */
+.g3>.blk,.g4b>.blk{display:flex;flex-direction:column}.g3>.blk>.tw,.g4b>.blk>.tw{flex:1 1 auto;display:flex;flex-direction:column}.g3>.blk table,.g4b>.blk table{flex:1 1 auto;height:100%}.g4b th{height:46px}
 @media(max-width:1200px){.g3,.g4b{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.g3,.g4b{grid-template-columns:minmax(0,1fr)}}
 .seas{display:flex;align-items:center;gap:8px;color:var(--mut)}.usr{display:flex;align-items:center;gap:8px;font-weight:500}.usr i{width:30px;height:30px;border-radius:50%;background:var(--nav);color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700}
 nav a .ni{display:flex;align-items:center;gap:10px}
