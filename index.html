@@ -479,6 +479,7 @@ window.HELIX_CONFIG={
 <div id="v"></div></main>
 <dialog id="dg" class="wide"><h2 id="dt" style="font-size:20px"></h2><form method="dialog" id="df" onsubmit="return false"></form></dialog>
 <script>
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 function startApp(ST){
 const f=n=>Math.round(n).toLocaleString('en-US'),C={'AD&EH':'--s1','B&F':'--s2','C&G':'--s3','D (#54)':'--s4'};
 /* Fixed style order (Excel order). Supabase jsonb re-sorts object keys, and every figure below is mapped by position (GK/GS/GF/fa/fb...), so never derive the order from Object.keys(ST.EBD). E.BD is looked up by style name. */
@@ -876,7 +877,7 @@ function home(){$('#pt').textContent='Home';$('#ps').textContent=pageSub();
 /* ===== 27FW: season switch and empty F055 / F060 layouts (display only, nothing is saved) ===== */
 let season=LS.get('helix.season')=='27FW'?'27FW':'27SS';if(LS.get('helix.page')){page=LS.get('helix.page');LS.del('helix.page')}
 /* each season has its own data set, so switching flushes the save and reloads */
-async function setSeason(x,p){await flush();while(saving)await new Promise(r=>setTimeout(r,200));if(halted||failed)return alert('Changes are not saved yet. Please try again.');LS.set('helix.season',x);LS.set('helix.page',p||'Home');location.reload()}
+async function setSeason(x,p){if(window.HELIX_FLUSH&&!(await window.HELIX_FLUSH()))return alert('Changes are not saved yet. Please try again.');LS.set('helix.season',x);LS.set('helix.page',p||'Home');location.reload()}
 const NFW=[['Summary',['Home','Dashboard','Color Breakdown','F055 Summary','F060 Summary']],['Fabric management',['Order Status','Color Greige','Fabric Balance','Price']],['Delivery tracking',['Shipment']],['Update',['SPL','FBO / TBO','PO','Profit Card','Sub Contract','Post Process']]],
 FW={'F055 Summary':{from:'H038'},'F060 Summary':{from:'H051'}},fwTab={};
 /* 27FW = 27SS layout without colour #54 (D) */
@@ -1553,6 +1554,7 @@ async function flush(){
     else{failed=true;badge('bad','Not saved — retrying…');timer=setTimeout(flush,8000)}}
   finally{saving=false;if(again){again=false;flush()}}}
 function soon(){if(halted||!started)return;clearTimeout(timer);timer=setTimeout(flush,900)}
+window.HELIX_FLUSH=async()=>{await flush();while(saving)await new Promise(r=>setTimeout(r,200));return !halted&&!failed};
 function conflictBar(){
   let b=$('cf');if(!b){b=document.createElement('div');b.id='cf';document.body.appendChild(b)}
   b.hidden=false;b.innerHTML='<div><b>Someone else saved newer data.</b><br><span style="color:var(--mut)">Your latest change is not saved yet. Reload to get their version (your unsaved change is lost), or keep yours and overwrite theirs.</span></div><div class="r"><button class="btn p" id="cf1">Reload</button><button class="btn" id="cf2">Keep mine &amp; overwrite</button></div>';
