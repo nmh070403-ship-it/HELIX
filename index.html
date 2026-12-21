@@ -886,7 +886,7 @@ function fwCols(cfg,tab){const d=DATA[cfg.from+' Summary::'+tab];
 function fwStrip(v){
  v.querySelectorAll('table').forEach(t=>{const used=[],info=[],gone=new Set();
   [...t.rows].forEach((tr,y)=>{let x=0;used[y]=used[y]||[];[...tr.cells].forEach(c=>{while(used[y][x])x++;info.push([c,x,c.colSpan]);
-   if(c.parentNode.parentNode.tagName=='THEAD'&&RE54.test(c.textContent))for(let i=0;i<c.colSpan;i++)gone.add(x+i);
+   if(c.parentNode.parentNode.tagName=='THEAD'&&(RE54.test(c.textContent)||c.textContent.trim().toUpperCase()=='HTR LIKE'))for(let i=0;i<c.colSpan;i++)gone.add(x+i);
    for(let j=0;j<c.rowSpan;j++){used[y+j]=used[y+j]||[];for(let i=0;i<c.colSpan;i++)used[y+j][x+i]=1}x+=c.colSpan})});
   info.forEach(([c,x,w])=>{let n=0;for(let i=0;i<w;i++)if(gone.has(x+i))n++;if(n==w)c.remove();else if(n)c.colSpan=w-n});
   t.querySelectorAll('tbody tr').forEach(tr=>{const first=tr.cells[0];if(!first)return;
@@ -894,9 +894,9 @@ function fwStrip(v){
    [...tr.cells].slice(1).forEach(c=>{if(/^[\s\d,.()%+−-]+$/.test(c.textContent)){c.textContent='-';c.classList.remove('ng','rd')}})})});
  v.querySelectorAll('.rw,.rb').forEach(r=>{if(RE54.test(r.firstElementChild.textContent))return r.remove();r.querySelectorAll('.tr b,.tr i').forEach(b=>b.style.width='0');r.querySelectorAll('em').forEach(e=>e.textContent='-')});
  v.querySelectorAll('.card .n').forEach(e=>e.textContent='0');
- v.querySelectorAll('.lane,.chips,.fr').forEach(e=>{const card=e.closest('.card');if(!card||card.dataset.fwx)return;card.dataset.fwx=1;const h=card.querySelector('h2');h.textContent=h.textContent.split(' · ')[0];[...card.children].forEach(x=>{if(x!=h)x.remove()});card.insertAdjacentHTML('beforeend','<p class="note">No 27FW data yet.</p>')});
- const w=document.createTreeWalker(v,NodeFilter.SHOW_TEXT),M={'27SS':'27FW','26FW':'27SS'};let n;while(n=w.nextNode())n.nodeValue=n.nodeValue.replace(/27SS|26FW/g,m=>M[m])}
-function fwCopy(draw){draw();const v=$('#v'),h=v.onclick;$('#act').innerHTML='';fwStrip(v);v.onclick=e=>{if(e.target.closest('[data-u]')&&h)h(e)};v.onchange=null;v.querySelectorAll('input,select,textarea').forEach(x=>x.disabled=true)}
+ v.querySelectorAll('.lane,.chips,.fr').forEach(e=>{const card=e.closest('.card');if(!card||card.dataset.fwx)return;card.dataset.fwx=1;const h=card.querySelector('h2');h.textContent=h.textContent.split(' · ')[0];[...card.children].forEach(x=>{if(x!=h)x.remove()});card.insertAdjacentHTML('beforeend','<p class="note">No 27FW data yet.</p>')});}
+function fwName(el){const M={H038:'F055',H051:'F060','26FW':'27SS','27SS':'27FW'},w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())n.nodeValue=n.nodeValue.replace(/H038|H051|26FW|27SS/gi,m=>M[m.toUpperCase()])}
+function fwCopy(draw){const v=$('#v');v.onclick=null;draw();$('#act').innerHTML='';fwStrip(v);v.onclick=null;v.onchange=null;v.querySelectorAll('input,select,textarea').forEach(x=>x.disabled=true)}
 function fwPage(){const cfg=FW[page],tab=fwTab[page]||'FBO',cols=fwCols(cfg,tab);
  $('#pt').textContent=page;$('#ps').textContent=pageSub();
  $('#v').innerHTML=`<div class="tabs">${['FBO','TBO / PO'].map(t=>`<button class="tb ${t==tab?'on':''}" data-fw="${t}">${t} <small>0</small></button>`).join('')}</div>
@@ -912,7 +912,8 @@ const PAGE_SUB={'Dashboard':'Fabric & order overview','Color Breakdown':'Quantit
 function pageSub(){return page=='Home'?'27SS & 27FW · Season overview':season+' season · '+(PAGE_SUB[page]||page)}
 function go(p){if(p[0]=='_')return;if(/^H\d+ Summary$/.test(p))season='27SS';else if(/^F\d+ Summary$/.test(p))season='27FW';page=p;q=sf='';$('#nav').classList.remove('open');render()}
 /* ===== Router: choose the page to draw ===== */
-function render(){recalcAll();nav();{const xe=document.getElementById('xx');if(xe)xe.hidden=!(/ Summary$/.test(page)&&PG[page])}const a=$('#act');a.innerHTML='';
+function render(){draw27();if(season=='27FW'&&page!='Home')['#pt','#ps','#v'].forEach(q=>fwName($(q)))}
+function draw27(){recalcAll();nav();{const xe=document.getElementById('xx');if(xe)xe.hidden=!(/ Summary$/.test(page)&&PG[page])}const a=$('#act');a.innerHTML='';
  if(page=='Home')home();else if(FW[page])fwPage();else if(season=='27FW'&&!FWCOPY.includes(page))fwEmpty();else if(season=='27FW')fwCopy(page=='Dashboard'?dash:page=='Color Breakdown'?cb:page=='Fabric Balance'?fb:gp);else if(page=='Dashboard')dash();else if(CBP[page])cb();else if(page=='Fabric Balance')fb();else if(page=='Price')price();else if(page=='Order Status'||page=='Color Greige')gp();else if(page=='Shipment')shPage();else if(PG[page])sheet();else{$('#pt').textContent=page;$('#ps').textContent=pageSub();$('#v').innerHTML=`<div class="card empty"><h2>${page} is next in the port</h2><p>This page keeps the same data and actions as the Excel sheet. Layout follows the cards on Dashboard and Order Status.</p></div>`}}
 const Y={"AD&EH":[0,0],"B&F":[0,0],"C&G":[0,0],"D (#54)":[0,0]},z=v=>v?f(v):'-';
 const ICO={home:'M3 11l9-7 9 7M5.5 9.5V20H10v-6h4v6h4.5V9.5',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',bars:'M5 20V10M12 20V4M19 20v-7',clip:'M9 3h6v4H9zM7 5H5v16h14V5h-2M9 12h6M9 16h6',doc:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',box:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',pal:'M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a4 4 0 0 0 4-4c0-5-4-10-9-10z',db:'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6',tag:'M3 12V4h8l10 10-8 8zM7.5 8.5h.01',truck:'M2 6h11v10H2zM13 9h4l4 4v3h-8zM6 19h.01M17 19h.01',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6'};
@@ -1212,7 +1213,7 @@ function edit(r){if(r==null&&/ Summary$/.test(page))return addSum();if(r==null&&
   $('#fb0').onclick=()=>edit(r);$('#fo1').onclick=()=>done([]);$('#fo2').onclick=()=>done(o)};$('#dg').showModal()}
 document.addEventListener('click',e=>{const t=e.target,a=t.closest('nav a');if(a){go(a.dataset.p);return}
  document.querySelectorAll('.sl[open]').forEach(x=>{if(!x.contains(t))x.open=false});
- const ub=t.closest('[data-u]');if(ub){cu=+ub.dataset.u;cb();return}
+ const ub=t.closest('[data-u]');if(ub){cu=+ub.dataset.u;render();return}
  const tb=t.closest('.tb');if(tb){tab=tb.dataset.t;sheet();return}
  const th=t.closest('th[data-s]');if(th){const i=+th.dataset.s;so=so&&so[0]==i?[i,-so[1]]:[i,1];draw();return}
  const pb=t.closest('[data-pg]');if(pb){pg+=+pb.dataset.pg;draw();$('#out').scrollIntoView();return}
