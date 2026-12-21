@@ -871,7 +871,7 @@ function home(){$('#pt').textContent='Home';$('#ps').textContent=pageSub();
  <section class="lx"><div class="bn"><img class="lg" src="${HL}" alt="Uniqlo"><div class="big" aria-hidden="true">WAFFLE</div>${HX.map((u,i)=>i===1?`<img class="md m${i}" src="${u}" alt="">`:'').join('')}
  <div class="cap"><h2>Texture, worn long.</h2><button type="button" data-j="H038">Henley neck</button><button type="button" data-j="H051">Crew neck</button></div></div>
  ${ch('H038','Waffle Henley Neck','Long sleeve with a buttoned placket. Textured waffle knit, worn on its own or as a layer.')}${ch('H051','Waffle Crew Neck','Long sleeve with a clean round neckline. The same texture, kept simple.')}</section>`;
- $('#v').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go)return go(b.dataset.go);if(b.dataset.j)return document.getElementById('ch'+b.dataset.j).scrollIntoView({behavior:'smooth'});const{cd,c}=b.dataset;if(!c)return;homePick[cd]=c;b.closest('article').style.setProperty('--t',HT[c]);b.closest('article').dataset.n=homeSel(cd)[1];
+ $('#v').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){const g=b.dataset.go,x=g[0]=='F'?'27FW':'27SS',p=g.replace('F055','H038').replace('F060','H051');return x==season?go(p):setSeason(x,p)}if(b.dataset.j)return document.getElementById('ch'+b.dataset.j).scrollIntoView({behavior:'smooth'});const{cd,c}=b.dataset;if(!c)return;homePick[cd]=c;b.closest('article').style.setProperty('--t',HT[c]);b.closest('article').dataset.n=homeSel(cd)[1];
   const x=homeSel(cd),a=b.closest('article'),m=a.querySelector('.main'),n=m.cloneNode();n.src=x[2];n.alt=x[1];m.replaceWith(n);
   a.querySelector('.cn').innerHTML=`<b>${x[1]}</b><span>${x[0]}</span>`;a.querySelectorAll('.th button').forEach(t=>t.setAttribute('aria-pressed',t==b))};$('#v').onchange=null}
 /* ===== 27FW: season switch and empty F055 / F060 layouts (display only, nothing is saved) ===== */
@@ -896,7 +896,7 @@ function fwStrip(v){
  v.querySelectorAll('.rw,.rb').forEach(r=>{if(RE54.test(r.firstElementChild.textContent))r.remove()})}
 function fwName(el){el.querySelectorAll('option:not([value])').forEach(o=>o.value=o.textContent);const M={F064:'H038',H038:'F055',H051:'F060','26FW':'27SS','27SS':'27FW'},w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())n.nodeValue=n.nodeValue.replace(/F064|H038|H051|26FW|27SS/gi,m=>M[m.toUpperCase()])}
 /* applied on every redraw, including the ones that skip render() */
-function fwApply(){if(season!='27FW'||page=='Home')return;const v=$('#v');if(FWCOPY.includes(page)||/ Summary$/.test(page))fwStrip(v);[v,$('#dg'),$('#pt'),$('#ps'),$('#act'),...document.querySelectorAll('#nav a,#nav h4')].forEach(e=>e&&fwName(e))}
+function fwApply(){if(season!='27FW')return;document.querySelectorAll('#nav a,#nav h4').forEach(fwName);if(page=='Home')return;const v=$('#v');if(FWCOPY.includes(page)||/ Summary$/.test(page))fwStrip(v);[v,$('#dg'),$('#pt'),$('#ps'),$('#act')].forEach(e=>e&&fwName(e))}
 const fwObs=new MutationObserver(()=>{fwObs.disconnect();fwApply();fwWatch()}),fwWatch=()=>['#v','#dg'].forEach(q=>fwObs.observe($(q),{childList:true,subtree:true}));
 /* ===== Page header: one subtitle format for every sheet -> "<season> season · <what the page shows>" ===== */
 const PAGE_SUB={'Dashboard':'Fabric & order overview','Color Breakdown':'Quantities by colour',
@@ -905,7 +905,7 @@ const PAGE_SUB={'Dashboard':'Fabric & order overview','Color Breakdown':'Quantit
  'Shipment':'Shipped quantities','SPL':'SPL quantities','FBO / TBO':'FBO & TBO quantities','PO':'Purchase orders','Profit Card':'Profit card records',
  'Sub Contract':'Washing sub-contracts','Post Process':'Post-process charges'};
 function pageSub(){return page=='Home'?'27SS & 27FW · Season overview':season+' season · '+(PAGE_SUB[page]||page)}
-function go(p){if(p[0]=='_')return;if(/^[FH]\d+ Summary$/.test(p)){const x=p[0]=='F'?'27FW':'27SS';p=p.replace('F055','H038').replace('F060','H051');if(x!=season)return setSeason(x,p)}page=p;q=sf='';$('#nav').classList.remove('open');render()}
+function go(p){if(p[0]=='_')return;p=p.replace('F055','H038').replace('F060','H051');page=p;q=sf='';$('#nav').classList.remove('open');render()}
 /* ===== Router: choose the page to draw ===== */
 function render(){fwObs.disconnect();recalcAll();nav();{const xe=document.getElementById('xx');if(xe)xe.hidden=!(/ Summary$/.test(page)&&PG[page])}const a=$('#act');a.innerHTML='';
  if(page=='Home')home();else if(page=='Dashboard')dash();else if(CBP[page])cb();else if(page=='Fabric Balance')fb();else if(page=='Price')price();else if(page=='Order Status'||page=='Color Greige')gp();else if(page=='Shipment')shPage();else if(PG[page])sheet();else{$('#pt').textContent=page;$('#ps').textContent=pageSub();$('#v').innerHTML=`<div class="card empty"><h2>${page} is next in the port</h2><p>This page keeps the same data and actions as the Excel sheet. Layout follows the cards on Dashboard and Order Status.</p></div>`};fwApply();fwWatch()}
@@ -1525,11 +1525,11 @@ function serialize(){
   PLAIN.forEach(k=>{o[k]=JSON.stringify(ST[k])});return o}
 
 /* ---------- 27FW data set: same structure, stored as "27FW::<key>" ---------- */
-const FWP='27FW::',isFW=()=>LS.get('helix.season')=='27FW',dbKey=k=>(isFW()?FWP:'')+k,
- seasonRows=a=>a.filter(x=>x.key.startsWith(FWP)==isFW()).map(x=>Object.assign({},x,{key:x.key.replace(FWP,'')}));
+const FWP='27FW2::',isOld=k=>/^27FW\d*::/.test(k),isFW=()=>LS.get('helix.season')=='27FW',dbKey=k=>(isFW()?FWP:'')+k,
+ seasonRows=a=>a.filter(x=>isFW()?x.key.startsWith(FWP):!isOld(x.key)).map(x=>Object.assign({},x,{key:x.key.replace(FWP,'')}));
 function blankFW(S){const zero=o=>{if(o&&typeof o=='object')for(const k in o){if(typeof o[k]=='number')o[k]=0;else zero(o[k])}};
- for(const n in S.DATA){const d=S.DATA[n];d.rows=/^(Order Status|Color Greige|Fabric Balance)$/.test(n)?d.rows.filter(r=>r[0]!==''&&(r[1]===''||r[1]==null)).map(r=>/CONS|RATIO/i.test(r[0])&&!/STOCK/i.test(r[0])?r:r.map((v,i)=>i?'':v)):[]}
- S.FMD={};S.PRD={};S.EBD={};S.RED={};S.OSM={};S.CGM={};[S.CBT,S.CBD,S.FBD,S.SPD].forEach(zero);return S}
+ for(const n in S.DATA){const d=S.DATA[n];d.rows=/^(Order Status|Color Greige|Fabric Balance)$/.test(n)?d.rows.filter(r=>/TOTAL|BALANCE|STOCK|CONS|LOSS|RATIO|USAGE/i.test(r[0])&&(r[1]===''||r[1]==null)).map(r=>/CONS|RATIO/i.test(r[0])&&!/STOCK/i.test(r[0])?r:r.map((v,i)=>i?'':v)):[]}
+ S.FMD={};S.PRD={};S.EBD={};S.RED={};S.OSM={};S.CGM={};S.FBD=Object.assign({},S.FBD,{O:[],D:[]});[S.CBT,S.CBD,S.SPD].forEach(zero);return S}
 
 /* ---------- saving (only the parts that changed; optimistic-lock per key) ---------- */
 function badge(kind,txt){const e=$('sync');if(!e)return;e.className='sync '+kind;e.textContent=txt;e.title=txt}
@@ -1587,7 +1587,7 @@ async function start(){
   gateMsg('Loading…','Fetching data from Supabase.');
   let b;
   try{const r=await api(TABLE+'?select=key,value,version');if(!r.ok)throw await fail(r);const all=await r.json(),own=seasonRows(all);b=buildST(own);
-    if(!b&&isFW()){const base=buildST(all.filter(x=>!x.key.startsWith(FWP)));if(base)b={ST:blankFW(base.ST),ver:Object.fromEntries(own.map(x=>[x.key,x.version]))}}}
+    if(!b&&isFW()){const base=buildST(all.filter(x=>!isOld(x.key)));if(base)b={ST:blankFW(base.ST),ver:Object.fromEntries(own.map(x=>[x.key,x.version]))}}}
   catch(e){if(e.auth){LS.del(SKEY);return showLogin('Session expired — please sign in again.')}return gateMsg('Could not load data',e.message,start)}
   if(!b)return showSetup();
   ST=b.ST;ver=b.ver;
