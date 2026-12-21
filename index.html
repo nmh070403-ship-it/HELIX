@@ -619,14 +619,18 @@ $('#fs').onclick=()=>{const er=t=>{$('#ae').textContent=t},sc=$('#pt2').value=='
  const pos=R.findIndex(r=>r[0]==(sc=='C'?'TOTAL COLOR (YDS)':'TOTAL ORDER (YDS)'));row.T=cgT();row.PR=cgP();R.splice(pos,0,row);for(let c=3;c<=16;c++)cgAdj(sc,c,a.k[c],a.q[c]);
  NEWR=pos;$('#dg').close();gp();$('#ps').textContent='Added '+po+' to '+(sc=='C'?'color greige POs':'orders out')};
 $('#dg').showModal();$('#p1').focus()}
-/* One-time: old t[3] was a hidden minimum yds; it is now ADJUSTED YDS. Existing Single lines get at least 62 yds (15 kg); 61 is accepted on two POs. */
-window.adjMigrate=function(){const OK61=['04347H051ABCD-006(ADD1)','S04347H051ABCD-008'];let hit=0;
-  for(const s of ['Order Status','Color Greige']){const d=ST.DATA[s];if(!d||d.adjV)continue;const os=s=='Order Status';
-    d.rows.forEach(r=>{if(!r||!r.T)return;for(const c in r.T){const x=r.T[c],one=os&&[14,17,20].includes(+c),w=os?AF[c-4]:1,before=tn(x,w);
-      x.t.forEach(t=>{const y=xr(t[0]*t[1]*t[2]),min=y==61&&OK61.includes(String(r[1]).trim())?61:62;let a=t[3]>y?t[3]:0;if(one&&y>0&&(y<min||(y==61&&min==61)))a=Math.max(a,min);t[3]=a});
-      const diff=r4(tn(x,w)-before);if(diff){r[c]=r4((+r[c]||0)+diff);if(os){r[21]=r4((+r[21]||0)+diff);const p=r[39];if(p&&p.k){const k=Array(17).fill(0);k[c-4]=diff;p.k[c-4]=r4((+p.k[c-4]||0)+diff);poTot(p.ty,k,Array(17).fill(0),1)}}}}});
-    d.adjV=1;hit=1}
-  if(hit&&DATA[page])gp()};
+/* t[3] = ADJUSTED YDS. adjV 1: convert the old hidden minimum (existing Single lines: at least 62 yds, 61 accepted on two POs).
+   adjV 2: rebuild every PO cell and total from its lines (repairs cells inflated by the first conversion). */
+window.adjMigrate=function(){const OK61=['04347H051ABCD-006(ADD1)','S04347H051ABCD-008'],KEEP=['Y26SSWAFFLE-000','Y26FWWAFFLE-016'];let hit=0;
+  for(const s of ['Order Status','Color Greige']){const d=ST.DATA[s];if(!d||d.adjV==2)continue;const os=s=='Order Status';
+    d.rows.forEach(r=>{if(!r||!r.T)return;const po=String(r[1]).trim();let changed=0;for(const c in r.T){const x=r.T[c],one=os&&[14,17,20].includes(+c),w=os?AF[c-4]:1;
+      if(!d.adjV)x.t.forEach(t=>{const y=xr(t[0]*t[1]*t[2]),min=y==61&&OK61.includes(po)?61:62;let a=t[3]>y?t[3]:0;if(one&&!KEEP.includes(po)&&y>0&&(y<min||(y==61&&min==61)))a=Math.max(a,min);t[3]=a});
+      else if(one&&KEEP.includes(po))x.t.forEach(t=>{if(t[3]==62)t[3]=0});
+      const v=r4(tn(x,w)),diff=r4(v-(+r[c]||0));if(!diff)continue;r[c]=v;changed=1;
+      const p=os&&r[39];if(p&&p.k){const k=Array(17).fill(0);k[c-4]=diff;p.k[c-4]=r4((+p.k[c-4]||0)+diff);poTot(p.ty,k,Array(17).fill(0),1)}}
+      if(os&&(changed||d.adjV))r[21]=r4([4,10,11,12,13,14,15,16,17,18,19,20].reduce((a,c)=>a+(+r[c]||0),0))});
+    d.adjV=2;hit=1}
+  if(hit){recalcAll();if(DATA[page])gp()}};
 const r4=v=>Math.round(v*1e4)/1e4,xr=v=>Math.round(+v.toFixed(6)),tv=(t,w)=>r4((t[3]>0?t[3]:xr(t[0]*t[1]*t[2]))*w);
 function TM(r,c,lb,dl,ro,ys){const T=r.T&&r.T[c],ts=T?T.t:[],fx=T?T.f:(+r[c]||0),ip=(k,v)=>`<td><input type="number" min="0" step="any" class="${k}" value="${v}"></td>`,
  row=(t,n)=>`<tr class="tm" data-c="${c}"><td class="g">${n?'':esc(lb)}</td>${ip('tq',t?t[0]:'')}${ip('tl',t?+((t[1]-1)*100).toFixed(4):dl)}${ip('tc',t?t[2]:'')}<td class="yd">-</td>${ip('ta',t&&t[3]||'')}${ys?'<td class="kg">-</td>':''}${n?'<td></td>':`<td><input type="number" min="0" step="any" class="pr" data-c="${c}" value="${r.PR&&r.PR[c]||''}"></td>`}</tr>`;
