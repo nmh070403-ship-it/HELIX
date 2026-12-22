@@ -507,7 +507,16 @@ function sdCalc(){const R=DATA['Order Status'].rows,ix=n=>R.findIndex(r=>r[0]==n
  return[...rows,['TOTAL',...Array.from({length:13},(_,n)=>rows.reduce((a,o)=>a+o[n+1],0))]]}
 const RED=ST.RED;
 /* ===== Order Status & Color Greige ===== */
-function gp(){recalcAll();const k=page,d=DATA[k],os=k=='Order Status',nc=os?25:23,cs=d.cols.slice(0,nc),RS=new Set((RED[k]||[]).map(x=>x[0]+'_'+x[1])),
+/* RED MARKS live on the row itself (r.MK = column numbers), so they move with the PO. Saved as d.MK {row index: columns}. */
+let MARK=0;
+const mkLoad=d=>{if(d.MK){for(const i in d.MK)if(d.rows[i])d.rows[i].MK=d.MK[i];delete d.MK}};
+/* ONE-TIME: red cells of the 261221 Excel. d.mkV stops it from running again. */
+window.markSeed=function(){const X={"Order Status":{"K01-00950175|Y27SSWAFFLE-003|0":[10,12],"K01-00956096|Y27SSWAFFLE-005|0":[18,19,20],"K01-00956641|Y27SSWAFFLE-006|0":[12],"K01-00959111|Y26FWWAFFLE-018|0":[1,15,16],"K01-00961219|Y27SSWAFFLE-008|0":[12],"N/A|Y26SSWAFFLE-000|0":[1,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"K01-00936607|Y26FWWAFFLE-011|0":[1,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"K01-00951216|Y26FWWAFFLE-016|0":[1,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"K01-00959111|Y26FWWAFFLE-018|1":[1,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"K01-00968649|Y26FWWAFFLE-021|0":[1,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"K01-00970589|Y26FWWAFFLE-022|0":[1,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"K01-00953699|04347H051ABCD-001|0":[4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"K01-00982693|S04347H051ABCD-003|0":[1],"K01-00984469|S04347H051ABCD-004|0":[1],"K01-00986215|S04347H051ABCD-005|0":[1],"K01-00987946|S04347H051ABCD-006|0":[1],"K01-00990047|S04347H051ABCD-007|0":[1],"K01-00990053|04347H051ABCD-006(ADD1)|0":[1],"K01-00993168|S04347H051ABCD-008|0":[1],"BALANCE (PCS)||0":[10]},"Color Greige":{"K01-00950971|27SSWFColorGreige-001|0":[9,11],"K01-00950954|346F064 GREIGE-006|0":[1,11],"K01-00968732|346F064 GREIGE-012|0":[1,11],"K01-00969522|346F064 GREIGE-013|0":[1],"K01-00982043|347H038 GREIGEOUT-001|0":[1],"K01-00982084|347H038 GREIGEOUT-002|0":[1],"K01-00984290|347H038 GREIGEOUT-003|0":[1],"K01-00991941|347H038 GREIGEOUT-004|0":[1],"K01-00995643|347H038 GREIGEOUT-005|0":[1]}};
+ for(const s in X){const d=ST.DATA[s];if(!d||d.mkV)continue;mkLoad(d);const seen={},norm=v=>String(v==null?'':v).replace(/\s+/g,' ').trim(),hit=[];
+  d.rows.forEach(r=>{const k=norm(r[0])+'|'+norm(r[1]),key=k+'|'+(seen[k]=(seen[k]==null?0:seen[k]+1));if(X[s][key])hit.push([r,X[s][key]])});
+  if(!hit.some(h=>norm(h[0][1])))continue;hit.forEach(([r,c])=>r.MK=c.slice());d.mkV=1}
+ if(DATA[page])gp()};
+function gp(){recalcAll();const k=page,d=DATA[k];mkLoad(d);const os=k=='Order Status',nc=os?25:23,cs=d.cols.slice(0,nc),
  L=cs.map(c=>{const p=c[0].split(' · ');return{g:p[0],l:p.slice(1).join(' · ').replace(/\s+/g,' '),t:c[1]}}),ax=L.filter(x=>x.g=='AX').length,
  V=L.map((x,i)=>i).filter(i=>!(os&&i>=5&&i<=9)),G=[];V.forEach(i=>{const x=L[i],g=G[G.length-1];if(g&&g[0]==x.g)g[1]++;else G.push([x.g,1,i])});const gs=new Set(G.map(g=>g[2])),
  AC={SOLID:'--s1',HTR:'--s2','HTR LIKE':'--s4',TOTAL:'--nav'},ti=L.findIndex(x=>x.g=='TOTAL'),
@@ -515,11 +524,11 @@ function gp(){recalcAll();const k=page,d=DATA[k],os=k=='Order Status',nc=os?25:2
  const h1='<tr class="h1">'+G.map(([g,n,i])=>`<th class="gl${g=='TOTAL'?' tt':''}" colspan="${n}"${n==1&&!L[i].l?' rowspan="2"':''} style="${AC[g]&&g!='TOTAL'?'box-shadow:inset 0 3px var('+AC[g]+')':''}">${g}</th>`).join('')+'</tr>',
  h2='<tr class="h2">'+V.map(i=>{const x=L[i];return x.l?`<th class="${gs.has(i)?'gl ':''}${x.g=='TOTAL'?'tt':''}">${esc(x.l).replace(' (','<br>(')}</th>`:''}).join('')+'</tr>';
  const sc=os?['Greige yarn POs','Orders out']:['Color greige POs','Orders out'];let b='',mode=0,last='';
- const cell=(r,i,ri,lab)=>{const v=r[i],x=L[i],nmx=x.l;let c=gs.has(i)?'gl':'';if(v==='')return`<td class="${c}"></td>`;
-  if(/LOSS/.test(nmx)&&typeof v=='number')return`<td class="${c} c">${+(v*100).toFixed(1)}%</td>`;if(x.t=='t'){if(/NOTE/.test(nmx))c+=' nt';else if(/DATE|STYLE|SALES|TYPE|LOSS/.test(nmx))c+=' c'+(nmx=='STYLE'?(v=='H'?' hc':' cc'):'');else c+=' po';if(RS.has(ri+'_'+i))c+=' rd';return`<td class="${c}">${esc(v)}</td>`}
+ const cell0=(r,i,ri,lab)=>{const v=r[i],x=L[i],nmx=x.l;let c=gs.has(i)?'gl':'';if(v==='')return`<td class="${c}"></td>`;
+  if(/LOSS/.test(nmx)&&typeof v=='number')return`<td class="${c} c">${+(v*100).toFixed(1)}%</td>`;if(x.t=='t'){if(/NOTE/.test(nmx))c+=' nt';else if(/DATE|STYLE|SALES|TYPE|LOSS/.test(nmx))c+=' c'+(nmx=='STYLE'?(v=='H'?' hc':' cc'):'');else c+=' po';if((r.MK||[]).includes(i))c+=' rd';return`<td class="${c}">${esc(v)}</td>`}
   if(/TP RATE/.test(nmx))return`<td class="${c} c">${v}</td>`;if(/LOSS/.test(nmx))return`<td class="${c} c">${typeof v=='number'?Math.round(v*100)+'%':v}</td>`;
-  if(v===0)c+=' z';else if(v<0)c+=' ng';if(RS.has(ri+'_'+i)&&!lab)c+=' rd';if(x.g=='TOTAL')c+=' tt';return`<td class="${c}">${nm(v,lab&&/^CONS/.test(lab)?3:0)}</td>`};
- let zi=0;d.rows.forEach((r,ri)=>{const e=r.slice(0,nc).every(x=>x==='');if(e)return;const lb=r[1]===''&&r[0]!=='';
+  if(v===0)c+=' z';else if(v<0)c+=' ng';if((r.MK||[]).includes(i)&&!lab)c+=' rd';if(x.g=='TOTAL')c+=' tt';return`<td class="${c}">${nm(v,lab&&/^CONS/.test(lab)?3:0)}</td>`};
+ const ni=d.cols.findIndex(c=>/NOTE/i.test(c[0])),cell=(r,i,ri,lab)=>cell0(r,i,ri,lab).replace('<td',`<td data-m="${ri}_${i}"${(r.MK||[]).includes(i)&&r[ni]?` title="${esc(r[ni])}"`:''}`);let zi=0;d.rows.forEach((r,ri)=>{const e=r.slice(0,nc).every(x=>x==='');if(e)return;const lb=r[1]===''&&r[0]!=='';
   if(!lb&&mode!=1+(last=='L'?1:0)&&(mode==0||last=='L')){zi=0;mode=mode+1;b+=`<tr class="sec"><td colspan="${V.length}">${sc[Math.min(mode-1,1)]}</td></tr>`}
   if(lb){zi=0;let t=`<tr class="tot ${totK(r[0])}"><td class="lb" colspan="${ax}">${esc(r[0])}</td>`;V.forEach(i=>{if(i>=ax)t+=cell(r,i,ri,r[0])});b+=t+'</tr>'}
   else{zi++;let t=`<tr data-ri="${ri}"${ri==NEWR?' class="nw" id="nwr"':(zi%2==0?' class="zb"':'')}>`;V.forEach(i=>t+=cell(r,i,ri));b+=t+'</tr>'}last=lb?'L':'D'});
@@ -527,7 +536,7 @@ function gp(){recalcAll();const k=page,d=DATA[k],os=k=='Order Status',nc=os?25:2
  let ex='';if(os){const gr=[['Fabric PO',1],['SOLID',6],['HTR',3],['HTR LIKE',3],['TOTAL',1]],lf=['',...SDJ.map(i=>L[i].l),''],
   row=(r,c,dc,tot)=>`<tr${tot?' class="tot"':''}><td class="po">${esc(r[0])}</td>${r.slice(1,14).map((v,i)=>`<td class="${v===0||v===''?'z':v<0?'ng':''}${i==12?' tt':''}">${v===''?'':nm(v,dc)}</td>`).join('')}</tr>`;
   const sd=sdCalc();ex=tb('Stock detail','',gr,lf,sd.map((r,i)=>row(r,0,0,i==sd.length-1)).join(''))}
- $('#pt').textContent=page;$('#ps').textContent=pageSub();$('#act').innerHTML='<button class="btn p" id="apo">Add PO</button>';$('#apo').onclick=()=>os?addPO():cgAdd();$('#v').onclick=e=>{const tr=e.target.closest('tr[data-ri]');if(tr)os?poView(+tr.dataset.ri):cgView(+tr.dataset.ri)};
+ $('#pt').textContent=page;$('#ps').textContent=pageSub();$('#act').innerHTML=`<button class="btn" id="mkb" type="button" aria-pressed="${!!MARK}" style="${MARK?'color:var(--bad);border-color:var(--bad)':''}">${MARK?'Done marking':'Mark red'}</button> <button class="btn p" id="apo">Add PO</button>`;$('#mkb').onclick=()=>{MARK=!MARK;gp()};$('#apo').onclick=()=>os?addPO():cgAdd();$('#v').onclick=e=>{if(MARK){const td=e.target.closest('td[data-m]');if(!td||!td.textContent)return;const [ri,i]=td.dataset.m.split('_').map(Number),r=d.rows[ri],m=r.MK||[];r.MK=m.includes(i)?m.filter(x=>x!==i):[...m,i];const w=document.querySelector('#v .gv'),x=w.scrollLeft,y=w.scrollTop,sy=scrollY;gp();const z=document.querySelector('#v .gv');z.scrollLeft=x;z.scrollTop=y;scrollTo(scrollX,sy);soon();return}const tr=e.target.closest('tr[data-ri]');if(tr)os?poView(+tr.dataset.ri):cgView(+tr.dataset.ri)};
  $('#v').innerHTML=`<div class="card blk dk"><div class="tw gv"><table class="gt"><thead>${h1}${h2}</thead><tbody>${b}</tbody></table></div></div>`+ex;document.querySelectorAll('.gt').forEach(t=>t.style.setProperty('--h1',t.querySelector('tr.h1').offsetHeight+'px'));const ne=$('#nwr');if(ne)ne.scrollIntoView({block:'center'});NEWR=-1}
 
 const AF=[.377,.377,.377,.377,.377,.377,.391,.424,.431,.424,.244,.377,.424,.244,.377,.424,.244];
@@ -1573,8 +1582,8 @@ function buildST(rows){
 function serialize(){
   const o={};o.META=JSON.stringify({sheets:Object.keys(ST.DATA),v:1});
   for(const s in ST.DATA){const d=ST.DATA[s],T={},PR={};
-    d.rows.forEach((r,i)=>{if(r&&r.T)T[i]=r.T;if(r&&r.PR)PR[i]=r.PR});
-    o['DATA/'+s]=JSON.stringify(Object.assign({},d,{T,PR}))}
+    const MK={};d.rows.forEach((r,i)=>{if(r&&r.T)T[i]=r.T;if(r&&r.PR)PR[i]=r.PR;if(r&&r.MK&&r.MK.length)MK[i]=r.MK});
+    o['DATA/'+s]=JSON.stringify(Object.assign({},d,{T,PR},Object.keys(MK).length?{MK}:{}))}
   PLAIN.forEach(k=>{o[k]=JSON.stringify(ST[k])});return o}
 
 /* ---------- 27FW data set: same structure, stored as "27FW::<key>" ---------- */
@@ -1646,7 +1655,7 @@ async function start(){
   ST=b.ST;ver=b.ver;
   try{startApp(ST)}catch(e){console.error(e);if(isFW()){LS.del('helix.season');LS.del('helix.page');return gateMsg('27FW could not start',String(e.message||e),()=>location.reload())}return gateMsg('Could not start the app',String(e&&e.stack||e).split('\n').slice(0,3).join(' | '))}
   last=serialize();if(Object.keys(last).some(k=>!(k in ver))){Object.keys(last).forEach(k=>{if(!(k in ver))delete last[k]});delete last.META}started=true;
-  soon();
+  window.markSeed();soon();
   document.body.classList.remove('booting');$('gate').hidden=true;
   badge('ok','Loaded '+hhmm());wire()}
 function wire(){
