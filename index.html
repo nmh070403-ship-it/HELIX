@@ -8,7 +8,7 @@
 -->
 <title>HELIX · Fabric Control</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="helix-build" content="2026-12-22.1">
+<meta name="helix-build" content="2026-12-22.2">
 <link rel="icon" href="https://nmh070403-ship-it.github.io/HELIX/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="https://nmh070403-ship-it.github.io/HELIX/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="https://nmh070403-ship-it.github.io/HELIX/icon-192.png">
@@ -988,7 +988,7 @@ function dashSync(){
   GK=[[0,1,2,3,4],[8],[5,6,7],[9]],GF=[[0,1,2,3],[4],[5,6],[]],
   at=(a,ix)=>ix.reduce((t,i)=>t+num(a[i]),0);
  // SPL (Excel E9:E12): order qty of SPL rows whose sample code ends with these codes
- const GS=[['H038A','H038D','H038E','H038H','H051A'],['H038B','H038F','H051B'],['H038C','H038G','H051C'],['H051D']],
+ const GS=[['H038A','H038D','H038E','H038H','H051A'],['H038B','H038F','H051B'],['H038C','H038G','H051C'],season=='27FW'?[]:['H051D']], /* 27FW has no F060 D code */
   SP=rows('SPL'),spl=cs=>SP.reduce((a,r)=>a+(cs.some(c=>String(r[3]).trim().toUpperCase().replace('F055','H038').replace('F060','H051').endsWith(c))?num(r[18]):0),0);
  // FBO / TBO (Excel H038 Summary & H051 Summary totals)
  const F38='H038 Summary::FBO',F51='H051 Summary::FBO',T38='H038 Summary::TBO / PO',T51='H051 Summary::TBO / PO';
