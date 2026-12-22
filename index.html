@@ -595,7 +595,7 @@ $('#dg').showModal();$('#p1').focus()}
 function poView(ri){const d=DATA['Order Status'],R=d.rows,r=R[ri],a=r[39],cs=d.cols.slice(4,21).map(c=>c[0].split(' · '));$('#dg').className='wide';$('#dt').textContent=r[1];
  const pct=v=>typeof v=='number'?+(v*100).toFixed(1):parseFloat(v)||0,sec=osSec(r,cs),_x=Object.keys(GR).map(g=>{const ls=cs.map((p,i)=>[p,i]).filter(([p,i])=>p[0]==g&&r[4+i]&&r[4+i]!==0).map(([p,i])=>`<tr><td class="g">${esc(p[1].replace(/\s+/g,' '))}${i==0&&r.slice(5,10).some(x=>x)?' · total':''}</td><td class="r">${f(r[4+i])}</td>${a?`<td class="r">${a.q[i]?f(a.q[i]):'-'}</td>`:''}</tr>`).join('');
   return ls?`<h3 class="fg">${g}</h3><div class="pod tw"><table><thead><tr><th>Type</th><th>Kgs</th>${a?'<th>Garment quantity</th>':''}</tr></thead><tbody>${ls}</tbody></table></div>`:''}).join('');
- $('#df').innerHTML=`<h3 class="fg">AX</h3><div class="ff"><label>Sales #<input id="v1" value="${esc(r[0])}"></label><label>Fabric PO<input id="v2" value="${esc(r[1])}"></label><label>Style<select id="v3"><option${r[2]=='H'?' selected':''}>H</option><option${r[2]=='C'?' selected':''}>C</option></select></label><label>Date<input id="v4" type="date" value="${esc(r[3])}"></label></div>${sec||'<p style="color:var(--mut)">No quantity.</p>'}<p style="margin:10px 0 0"><b>Total</b> · <span id="vt">${f(r[21]||0)}</span> kgs</p>
+ $('#df').innerHTML=`<h3 class="fg">AX</h3><div class="ff"><label>Sales #<input id="v1" value="${esc(r[0])}"></label><label>Fabric PO<input id="v2" value="${esc(r[1])}"></label><label>Style<select id="v3"><option${r[2]=='H'?' selected':''}>H</option><option${r[2]=='C'?' selected':''}>C</option></select></label><label>Date<input id="v4" type="date" value="${esc(r[3])}"></label></div>${sec||'<p style="color:var(--mut)">No quantity.</p>'}<p style="margin:10px 0 0"><b>Total</b> · body <span id="vb"></span> · rib <span id="vr"></span><span id="vsw"> · single <span id="vs"></span></span> · all <span id="vt">${f(r[21]||0)}</span> kgs</p>
  <h3 class="fg">Remark</h3><div class="ff"><label>Loss (%)<input id="v5" type="number" min="0" step="any" value="${pct(r[22])}"></label><label>TP rate<input id="v6" type="number" min="0" step="any" value="${esc(r[23])}"></label></div><label>Note<textarea id="v7" rows="2">${esc(r[24])}</textarea></label>
  <div class="fa">${a?'<button class="btn" id="fd" type="button" style="color:var(--bad)">Delete PO</button>':''}<span style="flex:1"></span><button class="btn" id="fc" type="button">Cancel</button><button class="btn p" id="fs" type="button">Save changes</button></div>`;
  $('#fc').onclick=()=>$('#dg').close();
@@ -672,18 +672,18 @@ function osSec(r,cs){const R=DATA['Order Status'].rows,yarn=r[39]?r[39].ty=='Yar
  let html='';
  Object.keys(G).forEach((g,gi)=>{let h='';
   if(!yarn&&g=='SOLID'){const sub=[5,6,7,8,9].some(c=>lines(c).length);
-   if(sub)h+=card('Body 1 (SOLID)',TM(r,4,lab(4),0,true,true));else if(lines(4).length||fix(4))h+=card('Body 1 (SOLID)',lines(4).map(t=>row(4,t,'')).join('')+fx(4))}
+   if(!sub&&(lines(4).length||fix(4)))h+=card('Body 1 (SOLID)',lines(4).map(t=>row(4,t,'')).join('')+fx(4))}
   for(const k of g=='SOLID'&&!yarn?ORD:Object.keys(G[g])){const d=G[g][k],on=!yarn&&g=='SOLID'?active.includes(k):[...d.b,...d.t].some(c=>lines(c).length||fix(c));
    if(on)h+=build(g,k,got[k]);else if((g!='HTR LIKE'||isC)&&(yarn||(isC?['09','65','01','32','54']:['09','57','08','66','01','32']).includes(k)))add.push([gi,g,k])}
   if(!yarn&&g=='SOLID'){const x=orphan+fx(13)+fx(14);if(x)h+=card('Lines without a colour',x)}
   html+=`<div id="og${gi}">${h?`<h3 class="fg">${g}</h3>`:''}${h}</div>`});
  OSNEW=(g,k)=>build(g,k);
  return html+(add.length?`<div class="gb" id="osadd" style="margin-top:10px"><span style="color:var(--mut)">Add colour</span>${add.map(([gi,g,k])=>`<button class="btn" type="button" data-gi="${gi}" data-g="${g}" data-k="${k}">${esc(k?name(k):g)}</button>`).join('')}</div>`:'')}
-function tmInit(cg){const calc=()=>{let t=0,b=0,rb=0;const e=[...document.querySelectorAll('#df .tm')],sub=!cg&&e.some(x=>+x.dataset.c>=5&&+x.dataset.c<=9&&+x.querySelector('.tq').value>0);
+function tmInit(cg){const calc=()=>{let t=0,b=0,rb=0,sg=0;const add=(c,v)=>{t+=v;if([13,16,19].includes(c))rb+=v;else if([14,17,20].includes(c))sg+=v;else b+=v};const e=[...document.querySelectorAll('#df .tm')],sub=!cg&&e.some(x=>+x.dataset.c>=5&&+x.dataset.c<=9&&+x.querySelector('.tq').value>0);
  e.forEach(x=>{const c=+x.dataset.c,q=+x.querySelector('.tq').value,k=+x.querySelector('.tc').value,l=+x.querySelector('.tl').value||0,y=q>0&&k>0?xr(q*(1+l/100)*k):0,v=(y&&+x.querySelector('.ta').value||y)*TW(c),yc=x.querySelector('.yd');if(yc)yc.textContent=y?f(y):'-';const kc=x.querySelector('.kg');if(kc)kc.textContent=v?f(v):'-';
-  if(cg)cgC(1).includes(c)?b+=v:rb+=v;else if(CT(c-4)&&!(c==4&&sub)||(sub&&c>=5&&c<=9))t+=v});
- document.querySelectorAll('#df .fx').forEach(x=>{const c=+x.dataset.c,v=+x.dataset.f;if(cg)cgC(1).includes(c)?b+=v:rb+=v;else if(CT(c-4)&&!(c==4&&sub))t+=v});
- if(cg){$('#vb').textContent=f(b);$('#vr').textContent=f(rb)}else $('#vt').textContent=f(t)};
+  if(cg)cgC(1).includes(c)?b+=v:rb+=v;else if(CT(c-4)&&!(c==4&&sub)||(sub&&c>=5&&c<=9))add(c,v)});
+ document.querySelectorAll('#df .fx').forEach(x=>{const c=+x.dataset.c,v=+x.dataset.f;if(cg)cgC(1).includes(c)?b+=v:rb+=v;else if(CT(c-4)&&!(c==4&&sub))add(c,v)});
+ if(cg){$('#vb').textContent=f(b);$('#vr').textContent=f(rb)}else{$('#vb').textContent=f(b);$('#vr').textContent=f(rb);$('#vs').textContent=f(sg);$('#vsw').hidden=!sg;$('#vt').textContent=f(t)}};
  $('#df').oninput=calc;$('#df').onclick=e=>{const b=e.target.closest('.at');if(!b)return;const l=[...document.querySelectorAll('#df .tm[data-c="'+b.dataset.c+'"]')].pop(),n=l.cloneNode(true);n.querySelectorAll('input').forEach(i=>{if(i.className!='tl')i.value=''});n.querySelector('.g').innerHTML='';l.after(n);calc()};calc()}
 function tmRead(){const T={};let bad=0;document.querySelectorAll('#df .tm').forEach(e=>{const c=+e.dataset.c,q=e.querySelector('.tq').value,k=e.querySelector('.tc').value,l=+e.querySelector('.tl').value||0;const j=e.querySelector('.ta').value;if(q===''&&k===''&&j==='')return;if(!(+q>0)||!(+k>0)){bad=1;return}(T[c]=T[c]||{t:[],f:0}).t.push([+q,1+l/100,+k,+j||0,...(e.dataset.col?[e.dataset.col]:[])])});
  document.querySelectorAll('#df .fx').forEach(e=>{const c=+e.dataset.c;(T[c]=T[c]||{t:[],f:0}).f=+e.dataset.f});if(bad){alert('Enter both garment quantity and cons on every line (or clear both).');return null}return T}
