@@ -8,7 +8,7 @@
 -->
 <title>HELIX · Fabric Control</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="helix-build" content="2026-12-22.2">
+<meta name="helix-build" content="2026-12-22.3">
 <link rel="icon" href="https://nmh070403-ship-it.github.io/HELIX/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="https://nmh070403-ship-it.github.io/HELIX/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="https://nmh070403-ship-it.github.io/HELIX/icon-192.png">
@@ -579,7 +579,7 @@ const ty=()=>$('#pt2').value,isC=()=>$('#p3').value=='C',open=new Map(),
  ln=(i,col)=>`<tr data-i="${i}" data-k="${col}"><td class="g">${esc(cs[i][1].replace(/\s+/g,' '))}</td><td><input type="number" min="0" step="any" class="q"></td><td><input type="number" min="0" step="any" class="l" value="${/BODY/.test(cs[i][1])?1.5:2}"></td><td><input type="number" min="0" step="any" class="c"></td><td class="yd">-</td><td><input type="number" min="0" step="any" class="a"></td><td class="kg">-</td><td><input type="number" min="0" step="any" class="pr"></td></tr>`,
  card=(g,title,col,list)=>`<div class="pg" data-g="${g}" data-col="${col}"><div class="pgh"><b>${esc(title)}</b><button class="btn" type="button" data-x>Remove</button></div><div class="pod tw"><table><thead><tr><th>Type</th><th>Garment quantity</th><th>Loss (%)</th><th>Cons</th><th>Yds</th><th>Adjusted Yds</th><th>Kgs</th><th>Price</th></tr></thead><tbody>${list.filter(ok).map(i=>ln(i,col)).join('')}</tbody></table></div></div>`,
  cards=g=>ty()=='Yarn'?(open.get(g).has('')?'':card(g,g,'',GR[g].Yarn)):HC[$('#p3').value].filter(c=>OUT[g][c]&&!open.get(g).has(c)).map(c=>card(g,cname(c),c,OUT[g][c])).join('');
-const sync=()=>{document.querySelectorAll('#df .gb button').forEach(b=>{const g=b.dataset.a;b.disabled=!!$('#gs [data-g="'+g+'"]');b.style.display=g=='HTR LIKE'&&!isC()?'none':''});$('#gn').style.display=$('#gs .pg')?'none':'block'};
+const sync=()=>{document.querySelectorAll('#df .gb button').forEach(b=>{const g=b.dataset.a;b.disabled=!!$('#gs [data-g="'+g+'"]');b.style.display=g=='HTR LIKE'&&(!isC()||season=='27FW')?'none':''});$('#gn').style.display=$('#gs .pg')?'none':'block'};
 const calc=()=>{const q=Array(17).fill(0),k=Array(17).fill(0);document.querySelectorAll('#gs tr[data-i]').forEach(r=>{const i=+r.dataset.i,a=+r.querySelector('.q').value||0,c=+r.querySelector('.c').value||0,l=+r.querySelector('.l').value||0,y=a>0&&c>0?xr(a*(1+l/100)*c):0,v=y?r4((+r.querySelector('.a').value||y)*AF[i]):0;r.querySelector('.yd').textContent=y?f(y):'-';q[i]+=a;k[i]=r4(k[i]+v);r.querySelector('.kg').textContent=v?f(v):'-'});
  if(!q[0]&&k.slice(1,6).some(x=>x>0)){q[0]=q.slice(1,6).reduce((x,y)=>x+y,0);k[0]=r4(k.slice(1,6).reduce((x,y)=>x+y,0))}
  $('#vt').textContent=f(r4(k.reduce((x,v,j)=>x+(CT(j)?v:0),0)));return{q,k}};
@@ -623,7 +623,7 @@ function cgAdj(sec,c,dy,dq){const R=DATA['Color Greige'].rows,g=n=>R.find(r=>r[0
 function cgAdd(msg){const d=DATA['Color Greige'],R=d.rows,G=cgG();$('#dg').className='wide';$('#dt').textContent='Add PO';
 $('#df').innerHTML=`<label>Add to<select id="pt2"><option>Color Greige</option><option>Ship Out</option></select></label>
 <h3 class="fg">AX</h3><div class="ff"><label>Sales #<input id="p1"></label><label>Greige PO<input id="p2"></label><label>Date<input id="p4" type="date" value="${new Date().toISOString().slice(0,10)}"></label></div>
-<h3 class="fg">Detail</h3><div class="gb"><span style="color:var(--mut)">Add color</span>${Object.keys(G).map(g=>`<button class="btn" type="button" data-a="${g}">${g}</button>`).join('')}</div><div id="gs"><p id="gn" style="color:var(--mut);margin:10px 0 0">No color added yet.</p></div>
+<h3 class="fg">Detail</h3><div class="gb"><span style="color:var(--mut)">Add color</span>${Object.keys(G).filter(g=>!is54(g)).map(g=>`<button class="btn" type="button" data-a="${g}">${g}</button>`).join('')}</div><div id="gs"><p id="gn" style="color:var(--mut);margin:10px 0 0">No color added yet.</p></div>
 <h3 class="fg">Remark</h3><div class="ff"><label>Loss (%)<input id="r1" type="number" min="0" step="any" value="2"></label><label>TP rate<input id="r2" type="number" min="0" step="any" value="1.08"></label><label>Type<select id="r4"><option></option><option>GREIGEOUT</option><option>TRANSFERRED</option></select></label></div><label>Note<textarea id="r3" rows="2"></textarea></label>
 <p id="ae" role="alert" style="color:var(--bad);margin:10px 0 0;min-height:1.4em">${esc(msg||'')}</p><div class="fa"><span style="flex:1"></span><button class="btn" id="fc" type="button">Cancel</button><button class="btn p" id="fs" type="button">Add PO</button></div>`;
 const sync=()=>{document.querySelectorAll('#df .gb button').forEach(b=>b.disabled=!!$('#gs [data-g="'+b.dataset.a+'"]'));$('#gn').style.display=$('#gs .pg')?'none':'block'},
@@ -648,7 +648,7 @@ function TM(r,c,lb,dl,ro,ys){const T=r.T&&r.T[c],ts=T?T.t:[],fx=T?T.f:(+r[c]||0)
  row=(t,n)=>`<tr class="tm" data-c="${c}" data-col="${t&&t[4]||''}"><td class="g">${t&&t[4]&&!lb.includes('#'+t[4])?esc(lb+' · #'+t[4]):n?'':esc(lb)}</td>${ip('tq',t?t[0]:'')}${ip('tl',t?+((t[1]-1)*100).toFixed(4):dl)}${ip('tc',t?t[2]:'')}<td class="yd">-</td>${ip('ta',t&&t[3]||'')}${ys?'<td class="kg">-</td>':''}${n?'<td></td>':`<td><input type="number" min="0" step="any" class="pr" data-c="${c}" value="${r.PR&&r.PR[c]||''}"></td>`}</tr>`;
  if(ro)return`<tr class="fx" data-c="${c}" data-f="${r[c]||0}"><td class="g">${esc(lb)} · sum of colors</td><td colspan="3"></td>${ys?'<td></td><td></td>':''}<td class="kg">${f(r[c]||0)}</td>${ys?'':'<td></td>'}<td></td></tr>`;
  return(ts.length?ts:[null]).map((t,n)=>row(t,n)).join('')+(fx?`<tr class="fx" data-c="${c}" data-f="${fx}"><td class="g"></td><td colspan="3" style="color:var(--mut)">Fixed value (no formula)</td>${ys?'<td></td><td></td>':''}<td class="kg">${f(fx)}</td>${ys?'':'<td></td>'}<td></td></tr>`:'')}
-function tmSec(r,gs,dl,u,sub){return gs.map(([g,ls])=>`<h3 class="fg">${g}</h3><div class="pod tw"><table><thead><tr><th>Type</th><th>Garment quantity</th><th>Loss (%)</th><th>Cons</th><th>Yds</th><th>Adjusted Yds</th>${u=='Kgs'?'<th>Kgs</th>':''}<th>Price</th></tr></thead><tbody>${ls.map(([c,lb])=>TM(r,c,lb,dl(lb),sub&&c==4,u=='Kgs')).join('')}</tbody></table></div>`).join('')}
+function tmSec(r,gs,dl,u,sub){return gs.map(([g,ls])=>`<h3 class="fg"${is54(g)?' style="display:none"':''}>${g}</h3><div class="pod tw"${is54(g)?' style="display:none"':''}><table><thead><tr><th>Type</th><th>Garment quantity</th><th>Loss (%)</th><th>Cons</th><th>Yds</th><th>Adjusted Yds</th>${u=='Kgs'?'<th>Kgs</th>':''}<th>Price</th></tr></thead><tbody>${ls.map(([c,lb])=>TM(r,c,lb,dl(lb),sub&&c==4,u=='Kgs')).join('')}</tbody></table></div>`).join('')}
 /* Existing PO: same colour cards as "Add PO". Untagged Rib/Single lines are placed by matching quantity (display only). */
 let OSNEW=()=>'';
 function osSec(r,cs){const R=DATA['Order Status'].rows,yarn=r[39]?r[39].ty=='Yarn':R.indexOf(r)<R.findIndex(x=>x[1]===''&&x[0]!==''),isC=r[2]=='C',
@@ -683,7 +683,7 @@ function osSec(r,cs){const R=DATA['Order Status'].rows,yarn=r[39]?r[39].ty=='Yar
   if(!yarn&&g=='SOLID'){const sub=[5,6,7,8,9].some(c=>lines(c).length);
    if(!sub&&(lines(4).length||fix(4)))h+=card('Body 1 (SOLID)',lines(4).map(t=>row(4,t,'')).join('')+fx(4))}
   for(const k of g=='SOLID'&&!yarn?ORD:Object.keys(G[g])){const d=G[g][k],on=!yarn&&g=='SOLID'?active.includes(k):[...d.b,...d.t].some(c=>lines(c).length||fix(c));
-   if(on)h+=build(g,k,got[k]);else if((g!='HTR LIKE'||isC)&&(yarn||(isC?['09','65','01','32','54']:['09','57','08','66','01','32']).includes(k)))add.push([gi,g,k])}
+   if(on)h+=build(g,k,got[k]);else if((g!='HTR LIKE'||isC&&season!='27FW')&&(yarn||(isC?['09','65','01','32','54']:['09','57','08','66','01','32']).includes(k)))add.push([gi,g,k])}
   if(!yarn&&g=='SOLID'){const x=orphan+fx(13)+fx(14);if(x)h+=card('Lines without a colour',x)}
   html+=`<div id="og${gi}">${h?`<h3 class="fg">${g}</h3>`:''}${h}</div>`});
  OSNEW=(g,k)=>build(g,k);
@@ -885,7 +885,7 @@ function pView(i){const x=i==null?null:SPD[i],nm=PCL.flatMap(([g,l])=>l.map(y=>g
  $('#df').onclick=null;$('#df').oninput=null;$('#dg').className='wide';$('#dt').textContent=x?x.d+' · '+x.b:'Add price';
  $('#df').innerHTML=`<h3 class="fg">Information</h3><div class="ff"><label>Date<input id="s1" type="date" value="${x?esc(x.d):new Date().toISOString().slice(0,10)}"></label><label>Bale<input id="s2" type="number" min="0" step="any" value="${x?esc(x.b):''}"></label></div>
  <h3 class="fg">Sheet image</h3><div id="pim" class="ff" style="align-items:center"></div>
- <h3 class="fg">Price</h3><div class="pod tw"><table><thead><tr><th>Type</th><th>USVN</th><th>CBUS</th></tr></thead><tbody>${nm.map((n,j)=>`<tr><td class="g">${esc(n)}</td>${ip('pu',x&&x.u[j])}${ip('pc',x&&x.c[j])}</tr>`).join('')}</tbody></table></div>
+ <h3 class="fg">Price</h3><div class="pod tw"><table><thead><tr><th>Type</th><th>USVN</th><th>CBUS</th></tr></thead><tbody>${nm.map((n,j)=>`<tr${is54(n)?' style="display:none"':''}><td class="g">${esc(n)}</td>${ip('pu',x&&x.u[j])}${ip('pc',x&&x.c[j])}</tr>`).join('')}</tbody></table></div>
  <p id="ae" role="alert" style="color:var(--bad);margin:10px 0 0;min-height:1.4em"></p>
  <div class="fa">${x?'<button class="btn" id="fd" type="button" style="color:var(--bad)">Delete</button>':''}<span style="flex:1"></span><button class="btn" id="fc" type="button">Cancel</button><button class="btn p" id="fs" type="button">${x?'Save changes':'Add price'}</button></div>`;
  $('#fc').onclick=()=>$('#dg').close();
@@ -943,7 +943,8 @@ async function setSeason(x,p){if(window.HELIX_FLUSH&&!(await window.HELIX_FLUSH(
 const NFW=[['Summary',['Home','Dashboard','Color Breakdown','F055 Summary','F060 Summary']],['Fabric management',['Order Status','Color Greige','Fabric Balance','Price']],['Delivery tracking',['Shipment']],['Update',['SPL','FBO / TBO','PO','Profit Card','Sub Contract','Post Process']]],
 FW={'F055 Summary':{from:'H038'},'F060 Summary':{from:'H051'}},fwTab={};
 /* 27FW = 27SS layout without colour #54 (D) */
-const RE54=/(^|[^\d.,])54(?![\d"”'.,])/,FWCOPY=['Dashboard','Color Breakdown','Order Status','Color Greige','Fabric Balance'];
+const RE54=/(^|[^\d.,])54(?![\d"”'.,])/,FWCOPY=['Price','Dashboard','Color Breakdown','Order Status','Color Greige','Fabric Balance'];
+const is54=t=>season=='27FW'&&(RE54.test(t)||/^HTR LIKE( · |$)/.test(t));
 const seasonBar=()=>`<div style="display:flex;gap:6px;padding:0 4px 8px">${['27SS','27FW'].map(x=>`<button type="button" class="btn${x==season?' p':''}" style="flex:1" aria-pressed="${x==season}" data-season="${x}">${x}</button>`).join('')}</div>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-season]');if(!b||b.dataset.season==season)return;setSeason(b.dataset.season)});
 function fwCols(cfg,tab){const d=DATA[cfg.from+' Summary::'+tab];
@@ -1137,7 +1138,7 @@ function xlsxBuild(sheets){
 function exportExcel(){
  try{
   if(!/ Summary$/.test(page))return;
-  const ks=PG[page],sh=[['FBO',ks[0]],['TBO-PO',ks[1]]].filter(([n,k])=>DATA[k]).map(([n,k])=>({name:n,tbl:'tbl'+n.replace(/\W/g,'_'),d:DATA[k]}));
+  const ks=PG[page],sh=[['FBO',ks[0]],['TBO-PO',ks[1]]].filter(([n,k])=>DATA[k]).map(([n,k])=>{const d=DATA[k],v=d.cols.map((c,i)=>i).filter(i=>!is54(d.cols[i][0]));return{name:n,tbl:'tbl'+n.replace(/\W/g,'_'),d:{cols:v.map(i=>d.cols[i]),rows:d.rows.map(r=>v.map(i=>r[i]))}}});
   if(!sh.length)throw new Error('No data to export.');
   const d=new Date(),p=n=>String(n).padStart(2,'0'),a=document.createElement('a');
   a.href=URL.createObjectURL(xlsxBuild(sh));a.download=page.replace(/\W+/g,'-')+'-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.xlsx';
@@ -1158,7 +1159,7 @@ function fcols(){const d=DATA[tab],L=c=>nm(c).pop().trim().toUpperCase(),ix=t=>d
  const p=pick(tab);if(page=='Profit Card'){const t=d.cols.findIndex(c=>L(c)=='TBO');if(t>=0&&!p.includes(t))p.splice(1,0,t)}return p}
 function fbar(){const d=DATA[tab],s=fcols();$('#fb').innerHTML=s.length?`<div class="fbar">${s.map(i=>{const vs=[...new Set(d.rows.map(r=>r[i]).filter(x=>x!==''))].sort();return`<details class="sl" data-i="${i}"><summary>${esc(nm(d.cols[i]).pop())} <b>All</b></summary><div class="pop">${vs.length>12?'<input type="search" class="fq" placeholder="Search…" style="width:100%;margin-bottom:6px">':''}${vs.map(v=>`<label><input type="checkbox" value="${esc(v)}"> ${esc(v)}</label>`).join('')}</div></details>`}).join('')}<button class="btn" id="clr">Reset filters</button></div>`:''}
 function draw(){const d=DATA[tab],ix=flt(),n=ix.length,np=Math.ceil(n/50)||1;if(pg>=np)pg=np-1;const skip=/year|rev|no\.|%|\bid\b|rate|price|difficult|ppid|cmh|cmph/i;
- const nc=UP[page]||page=='Sub Contract'||page=='Post Process'?[]:d.kpi?d.kpi.map(([i,l,c])=>[i,ix.reduce((s,r)=>s+[].concat(i).reduce((a,j)=>a+(+d.rows[r][j]||0),0),0),l,c]):d.cols.map((c,i)=>[i,c[1]=='n'&&!skip.test(c[0])?ix.reduce((s,r)=>s+(+d.rows[r][i]||0),0):0]).filter(x=>x[1]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,4);
+ const nc=UP[page]||page=='Sub Contract'||page=='Post Process'?[]:d.kpi?d.kpi.filter(k=>!is54(k[1])).map(([i,l,c])=>[i,ix.reduce((s,r)=>s+[].concat(i).reduce((a,j)=>a+(+d.rows[r][j]||0),0),0),l,c]):d.cols.map((c,i)=>[i,c[1]=='n'&&!skip.test(c[0])?ix.reduce((s,r)=>s+(+d.rows[r][i]||0),0):0]).filter(x=>x[1]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,4);
  let h=!nc.length?'':`<div class="grid g4 kp">${nc.map(([i,v,l,cl])=>`<div class="card"${cl?` style="border-top:3px solid var(${cl})"`:''}><div class="l">${esc(l||nm(d.cols[i]).slice(-2).join(' · '))}</div><div class="n">${fx(v)}</div></div>`).join('')}</div>`;
  const bu=(()=>{const i=d.cols.findIndex(c=>nm(c).pop().trim().toLowerCase()=='business unit');return i>=0?i:d.cols.findIndex(c=>/business unit/i.test(c[0])&&!/global/i.test(c[0]))})();
   if(bu>=0&&d.reg!==false){const qi=d.qi!=null?d.qi:(()=>{const j=d.cols.findIndex(c=>c[1]=='n'&&/^order qty/i.test(nm(c).pop().trim()));return j>=0?j:d.cols.findIndex(c=>c[1]=='n'&&/qty|quantity/i.test(c[0]))})(),m={};ix.forEach(r=>{const x=d.rows[r];if(x[bu]==='')return;const k=cc(x[bu]);m[k]=(m[k]||0)+(qi>=0?+x[qi]||0:1)});
@@ -1257,7 +1258,7 @@ function addSC(){const key=tab,sh=key.slice(-4),d=DATA[key],G={},V={},M={};d.col
   d.rows.push(...rows.reverse());syncSum();$('#dg').close();so=null;pg=0;sheet();$('#ps').textContent='Added '+rows.length+' PO to '+v(0)};
  $('#dg').showModal();$('#s0').focus()}
 function edit(r){if(r==null&&/ Summary$/.test(page))return addSum();if(r==null&&page=='Sub Contract')return addSC();if(r==null&&page=='Profit Card')return addPC();const d=DATA[tab],x=r==null?d.cols.map(()=>''):d.rows[r];$('#dg').className='wide';const lk=/ Summary$/.test(page),ro=lk&&/::FBO$/.test(tab),can=c=>!lk||(!ro&&(c[0]=='AX · STYLE #'||c[0]=='AX · SALES #'));$('#dt').textContent=r==null?'Add row':(ro?'View row ':'Edit row ')+(lk?d.rows.length-r:r+1);
- let g='',h='';d.cols.forEach((c,i)=>{const p=nm(c),gr=p.slice(0,-1).join(' · '),l=p.pop();if(gr!=g){g=gr;h+=`<h4 class="fg">${esc(g)}</h4>`}h+=`<label>${esc(l)}<input data-c="${i}" type="${c[1]=='n'?'number':'text'}" step="any" value="${esc(x[i])}"${can(c)?'':' readonly tabindex="-1"'}></label>`});
+ let g='',h='';d.cols.forEach((c,i)=>{const p=nm(c),gr=p.slice(0,-1).join(' · '),l=p.pop();const x54=is54(c[0]);if(gr!=g&&!x54){g=gr;h+=`<h4 class="fg">${esc(g)}</h4>`}h+=`<label${x54?' style="display:none"':''}>${esc(l)}<input data-c="${i}" type="${c[1]=='n'?'number':'text'}" step="any" value="${esc(x[i])}"${can(c)?'':' readonly tabindex="-1"'}></label>`});
  $('#df').innerHTML=`<div class="ff">${h}</div><div class="fa">${r!=null?'<button class="btn" id="fd" style="color:var(--bad)">Delete row</button>':''}<span style="flex:1"></span><button class="btn" id="fc">${ro?'Close':'Cancel'}</button>${ro?'':'<button class="btn p" id="fs">Save changes</button>'}</div>`;
  $('#fc').onclick=()=>$('#dg').close();
  if(r!=null)$('#fd').onclick=e=>{if(!e.target.dataset.s){e.target.dataset.s=1;e.target.textContent='Confirm delete';return}if(page=='Profit Card')pcDrop(tab,x[1]);d.rows.splice(r,1);syncSum();$('#dg').close();fbar();draw()};
