@@ -475,7 +475,7 @@ window.HELIX_CONFIG={
 <div id="gate"></div>
 <nav id="nav" aria-label="Sections"><div id="navmain"></div><div id="navfoot"><button class="btn" id="so">Sign out</button></div></nav><button id="nt" aria-label="Toggle sidebar">‹</button>
 <main>
-<div class="top"><button class="btn menu" id="mb" aria-label="Open menu">Menu</button><div style="flex:1 1 220px"><h1 id="pt">Home</h1><p id="ps"></p></div><div id="act" style="display:flex;gap:8px;flex-wrap:wrap"></div><div id="pres" class="pr" hidden></div><span id="sync" class="sync" role="status" aria-live="polite"></span><button class="btn" id="xp" title="Download a copy of the current data that opens without signing in">Export web</button><button class="btn" id="xx" hidden title="Download this Summary sheet as Excel: FBO and TBO-PO tables">Export excel</button><button class="btn" id="bk" title="Download a backup of all data">Backup</button><button class="btn" id="sk" title="Change design style">Style</button><button class="btn" id="th">Light / Dark</button></div>
+<div class="top"><button class="btn menu" id="mb" aria-label="Open menu">Menu</button><div style="flex:1 1 220px"><h1 id="pt">Home</h1><p id="ps"></p></div><div id="act" style="display:flex;gap:8px;flex-wrap:wrap"></div><div id="pres" class="pr" hidden></div><span id="sync" class="sync" role="status" aria-live="polite"></span><button class="btn" id="ck" type="button">Check data</button><button class="btn" id="xp" title="Download a copy of the current data that opens without signing in">Export web</button><button class="btn" id="xx" hidden title="Download this Summary sheet as Excel: FBO and TBO-PO tables">Export excel</button><button class="btn" id="bk" title="Download a backup of all data">Backup</button><button class="btn" id="sk" title="Change design style">Style</button><button class="btn" id="th">Light / Dark</button></div>
 <div id="v"></div></main>
 <dialog id="dg" class="wide"><h2 id="dt" style="font-size:20px"></h2><form method="dialog" id="df" onsubmit="return false"></form></dialog>
 <script>
@@ -575,7 +575,7 @@ const ty=()=>$('#pt2').value,isC=()=>$('#p3').value=='C',open=new Map(),
  HC={H:['09','57','08','66','01','32'],C:['09','65','01','32','54']},CN={'09':'BLACK','57':'OLIVE','08':'DARK GRAY','66':'BLUE','32':'BEIGE','01':'OFF WHITE','65':'BLUE','54':'GREEN'},
  cname=c=>Object.keys(cgG()).find(n=>n.startsWith(c))||c+' '+CN[c],
  OUT={SOLID:{'09':[1,9,10],'57':[2,9,10],'65':[3,9,10],'08':[4,9,10],'66':[5,9,10],'01':[6,7,8,9,10]},HTR:{'32':[11,12,13]},'HTR LIKE':{'54':[14,15,16]}},
- ok=i=>isC()||![10,13,16].includes(i),key=(i,c)=>[6,7,8,11,12,13,14,15,16].includes(i)?''+i:i+'|'+c,
+ ok=i=>(isC()||![10,13,16].includes(i))&&!goneW(cs[i][1]),key=(i,c)=>[6,7,8,11,12,13,14,15,16].includes(i)?''+i:i+'|'+c,
  ln=(i,col)=>`<tr data-i="${i}" data-k="${col}"><td class="g">${esc(cs[i][1].replace(/\s+/g,' '))}</td><td><input type="number" min="0" step="any" class="q"></td><td><input type="number" min="0" step="any" class="l" value="${/BODY/.test(cs[i][1])?1.5:2}"></td><td><input type="number" min="0" step="any" class="c"></td><td class="yd">-</td><td><input type="number" min="0" step="any" class="a"></td><td class="kg">-</td><td><input type="number" min="0" step="any" class="pr"></td></tr>`,
  card=(g,title,col,list)=>`<div class="pg" data-g="${g}" data-col="${col}"><div class="pgh"><b>${esc(title)}</b><button class="btn" type="button" data-x>Remove</button></div><div class="pod tw"><table><thead><tr><th>Type</th><th>Garment quantity</th><th>Loss (%)</th><th>Cons</th><th>Yds</th><th>Adjusted Yds</th><th>Kgs</th><th>Price</th></tr></thead><tbody>${list.filter(ok).map(i=>ln(i,col)).join('')}</tbody></table></div></div>`,
  cards=g=>ty()=='Yarn'?(open.get(g).has('')?'':card(g,g,'',GR[g].Yarn)):HC[$('#p3').value].filter(c=>OUT[g][c]&&!open.get(g).has(c)).map(c=>card(g,cname(c),c,OUT[g][c])).join('');
@@ -591,7 +591,7 @@ $('#gs').insertAdjacentHTML('afterend','<p style="margin:10px 0 0"><b>Total</b> 
 $('#df').onclick=e=>{const a=e.target.closest('[data-a]'),x=e.target.closest('[data-x]');if(a&&!a.disabled){open.set(a.dataset.a,new Set());draw()}
  if(x){const p=x.closest('.pg'),g=p.dataset.g;open.get(g).add(p.dataset.col);p.remove();if(!$('#gs [data-g="'+g+'"]'))open.delete(g);sync();calc()}};
 $('#pt2').onchange=$('#p3').onchange=draw;sync();
-$('#df').oninput=e=>{const t=e.target;if(t.classList.contains('pr'))document.querySelectorAll('#gs tr[data-i="'+t.closest('tr').dataset.i+'"] .pr').forEach(x=>x.value=t.value);calc()};$('#fc').onclick=()=>$('#dg').close();
+$('#df').oninput=e=>{const t=e.target;if(t.classList.contains('pr'))document.querySelectorAll('#gs tr[data-i="'+t.closest('tr').dataset.i+'"] .pr').forEach(x=>{if(x!==t)x.value=t.value});calc()};$('#fc').onclick=()=>$('#dg').close();
 $('#fs').onclick=()=>{const er=t=>{$('#ae').textContent=t},t=ty(),sl=$('#p1').value.trim(),po=$('#p2').value.trim(),st=$('#p3').value,dt=$('#p4').value,{q,k}=calc(),trs=[...document.querySelectorAll('#gs tr[data-i]')];
  if(!sl||!po||!dt)return er('Enter Sales #, Fabric PO and Date.');if(!$('#gs .pg'))return er('Add at least one group.');
  for(const r of trs){const a=r.querySelector('.q').value,c=r.querySelector('.c').value;if((+a>0)!=(+c>0)||(a!==''&&!(+a>0))||(c!==''&&!(+c>0)))return er('Enter both garment quantity and consumption for '+r.querySelector('.g').textContent+(r.dataset.k?' (color #'+r.dataset.k+')':'')+'.')}
@@ -628,7 +628,7 @@ $('#df').innerHTML=`<label>Add to<select id="pt2"><option>Color Greige</option><
 <p id="ae" role="alert" style="color:var(--bad);margin:10px 0 0;min-height:1.4em">${esc(msg||'')}</p><div class="fa"><span style="flex:1"></span><button class="btn" id="fc" type="button">Cancel</button><button class="btn p" id="fs" type="button">Add PO</button></div>`;
 const sync=()=>{document.querySelectorAll('#df .gb button').forEach(b=>b.disabled=!!$('#gs [data-g="'+b.dataset.a+'"]'));$('#gn').style.display=$('#gs .pg')?'none':'block'},
 calc=()=>{const q={},y={};document.querySelectorAll('#gs tr[data-c]').forEach(r=>{const c=+r.dataset.c,a=+r.querySelector('.q').value||0,k=+r.querySelector('.k').value||0,l=+r.querySelector('.l').value||0,v=a>0&&k>0?xr(a*(1+l/100)*k):0;q[c]=a;y[c]=v&&+r.querySelector('.a').value||v;r.querySelector('.yd').textContent=v?f(v):'-'});return{q,y}};
-$('#df').onclick=e=>{const a=e.target.closest('[data-a]'),x=e.target.closest('[data-x]');if(a&&!a.disabled){const g=a.dataset.a,I=c=>`<td><input type="number" min="0" step="any" class="${c}"></td>`;$('#gs').insertAdjacentHTML('beforeend',`<div class="pg" data-g="${g}"><div class="pgh"><b>${g}</b><button class="btn" type="button" data-x="${g}">Remove</button></div><div class="pod tw"><table><thead><tr><th>Type</th><th>Garment quantity</th><th>Loss (%)</th><th>Cons</th><th>Yds</th><th>Adjusted Yds</th><th>Price</th></tr></thead><tbody>${G[g].map(([c,n])=>`<tr data-c="${c}"><td class="g">${esc(n)}</td>${I('q')}<td><input type="number" min="0" step="any" class="l" value="${/^BODY/.test(n)?1.5:2}"></td>${I('k')}<td class="yd">-</td>${I('a')}${I('pr')}</tr>`).join('')}</tbody></table></div></div>`);sync()}
+$('#df').onclick=e=>{const a=e.target.closest('[data-a]'),x=e.target.closest('[data-x]');if(a&&!a.disabled){const g=a.dataset.a,I=c=>`<td><input type="number" min="0" step="any" class="${c}"></td>`;$('#gs').insertAdjacentHTML('beforeend',`<div class="pg" data-g="${g}"><div class="pgh"><b>${g}</b><button class="btn" type="button" data-x="${g}">Remove</button></div><div class="pod tw"><table><thead><tr><th>Type</th><th>Garment quantity</th><th>Loss (%)</th><th>Cons</th><th>Yds</th><th>Adjusted Yds</th><th>Price</th></tr></thead><tbody>${G[g].filter(([c,n])=>!goneW(n)).map(([c,n])=>`<tr data-c="${c}"><td class="g">${esc(n)}</td>${I('q')}<td><input type="number" min="0" step="any" class="l" value="${/^BODY/.test(n)?1.5:2}"></td>${I('k')}<td class="yd">-</td>${I('a')}${I('pr')}</tr>`).join('')}</tbody></table></div></div>`);sync()}
  if(x){$('#gs [data-g="'+x.dataset.x+'"]').remove();sync();calc()}};
 $('#df').oninput=calc;$('#fc').onclick=()=>$('#dg').close();
 $('#fs').onclick=()=>{const er=t=>{$('#ae').textContent=t},sc=$('#pt2').value=='Ship Out'?'S':'C',sl=$('#p1').value.trim(),po=$('#p2').value.trim(),dt=$('#p4').value,{q,y}=calc();
@@ -648,7 +648,7 @@ function TM(r,c,lb,dl,ro,ys){const T=r.T&&r.T[c],ts=T?T.t:[],fx=T?T.f:(+r[c]||0)
  row=(t,n)=>`<tr class="tm" data-c="${c}" data-col="${t&&t[4]||''}"><td class="g">${t&&t[4]&&!lb.includes('#'+t[4])?esc(lb+' · #'+t[4]):n?'':esc(lb)}</td>${ip('tq',t?t[0]:'')}${ip('tl',t?+((t[1]-1)*100).toFixed(4):dl)}${ip('tc',t?t[2]:'')}<td class="yd">-</td>${ip('ta',t&&t[3]||'')}${ys?'<td class="kg">-</td>':''}${n?'<td></td>':`<td><input type="number" min="0" step="any" class="pr" data-c="${c}" value="${r.PR&&r.PR[c]||''}"></td>`}</tr>`;
  if(ro)return`<tr class="fx" data-c="${c}" data-f="${r[c]||0}"><td class="g">${esc(lb)} · sum of colors</td><td colspan="3"></td>${ys?'<td></td><td></td>':''}<td class="kg">${f(r[c]||0)}</td>${ys?'':'<td></td>'}<td></td></tr>`;
  return(ts.length?ts:[null]).map((t,n)=>row(t,n)).join('')+(fx?`<tr class="fx" data-c="${c}" data-f="${fx}"><td class="g"></td><td colspan="3" style="color:var(--mut)">Fixed value (no formula)</td>${ys?'<td></td><td></td>':''}<td class="kg">${f(fx)}</td>${ys?'':'<td></td>'}<td></td></tr>`:'')}
-function tmSec(r,gs,dl,u,sub){return gs.map(([g,ls])=>`<h3 class="fg"${is54(g)?' style="display:none"':''}>${g}</h3><div class="pod tw"${is54(g)?' style="display:none"':''}><table><thead><tr><th>Type</th><th>Garment quantity</th><th>Loss (%)</th><th>Cons</th><th>Yds</th><th>Adjusted Yds</th>${u=='Kgs'?'<th>Kgs</th>':''}<th>Price</th></tr></thead><tbody>${ls.map(([c,lb])=>TM(r,c,lb,dl(lb),sub&&c==4,u=='Kgs')).join('')}</tbody></table></div>`).join('')}
+function tmSec(r,gs,dl,u,sub){return gs.map(([g,ls])=>`<h3 class="fg"${is54(g)?' style="display:none"':''}>${g}</h3><div class="pod tw"${is54(g)?' style="display:none"':''}><table><thead><tr><th>Type</th><th>Garment quantity</th><th>Loss (%)</th><th>Cons</th><th>Yds</th><th>Adjusted Yds</th>${u=='Kgs'?'<th>Kgs</th>':''}<th>Price</th></tr></thead><tbody>${ls.map(([c,lb])=>hideW(lb,TM(r,c,lb,dl(lb),sub&&c==4,u=='Kgs'))).join('')}</tbody></table></div>`).join('')}
 /* Existing PO: same colour cards as "Add PO". Untagged Rib/Single lines are placed by matching quantity (display only). */
 let OSNEW=()=>'';
 function osSec(r,cs){const R=DATA['Order Status'].rows,yarn=r[39]?r[39].ty=='Yarn':R.indexOf(r)<R.findIndex(x=>x[1]===''&&x[0]!==''),isC=r[2]=='C',
@@ -666,7 +666,7 @@ function osSec(r,cs){const R=DATA['Order Status'].rows,yarn=r[39]?r[39].ty=='Yar
  const build=(g,k,got)=>{const d=G[g][k],single=c=>c==14||c==17||c==20;
   const h=[...d.b,...d.t].map(c=>{const solid=!yarn&&g=='SOLID'&&d.t.includes(c),ls=solid?(got&&got[c]||[]):lines(c);
    const own=ls.map(t=>row(c,t,k)).join(''),fixed=solid?'':fx(c);
-   return own+fixed||(single(c)&&!isC?'':row(c,null,k))}).join('');
+   return hideW(lab(c),own+fixed||(single(c)&&!isC?'':row(c,null,k)))}).join('');
   return card(k?name(k):g,h)};
  /* SOLID ship-out: Rib (13) and Single (14) lines are shared by all colours */
  const S=G.SOLID,got={},ORD=['09','57','65','08','66','01'],active=yarn?[]:ORD.filter(k=>S[k].b.some(c=>lines(c).length||fix(c))||[13,14].some(c=>lines(c).some(t=>t[4]==k)));
@@ -827,8 +827,8 @@ function fb(){const A=fbCalc(null),T=L=>({p:[...Array(7).keys()].map(i=>fbS(L,'p
  document.querySelectorAll('.gt').forEach(t=>t.style.setProperty('--h1',t.querySelector('tr.h1').offsetHeight+'px'))}
 function fbView(t,i){const L=t=='O'?FBO:FBX,x=i==null?null:L[i],raw=x&&!x.T,ip=(k,v)=>`<td><input type="number" min="0" step="any" class="${k}" value="${v}"></td>`;
  $('#dg').className='wide';$('#dt').textContent=x?x.n:'Add PO';
- const body=raw?`<thead><tr><th>Color</th><th>Garment PCS</th><th>Body yds</th><th>Rib yds</th></tr></thead><tbody>${FBC.map((c,k)=>`<tr data-k="${k}"><td class="g">${esc(c)}</td>${ip('rp',x.p[k]||'')}${ip('rb',x.b[k]||'')}${ip('rr',x.r[k]||'')}</tr>`).join('')}</tbody>`:
- `<thead><tr><th>Type</th><th>Garment quantity</th><th>Loss (%)</th><th>Cons</th><th>Yds</th></tr></thead><tbody>${[...Array(14).keys()].map(j=>{const k=j%7,b=j<7,e=x&&x.T&&x.T[j];return`<tr data-j="${j}"><td class="g">${esc(FBC[k])} · ${b?'BODY':'RIB'}</td>${ip('tq',e?e[0]:'')}${ip('tl',e?+((e[1]-1)*100).toFixed(4):b?1.5:2)}${ip('tc',e?e[2]:'')}<td class="kg">-</td></tr>`}).join('')}</tbody>`;
+ const body=raw?`<thead><tr><th>Color</th><th>Garment PCS</th><th>Body yds</th><th>Rib yds</th></tr></thead><tbody>${FBC.map((c,k)=>`<tr data-k="${k}"${goneW(c)?' style="display:none"':''}><td class="g">${esc(c)}</td>${ip('rp',x.p[k]||'')}${ip('rb',x.b[k]||'')}${ip('rr',x.r[k]||'')}</tr>`).join('')}</tbody>`:
+ `<thead><tr><th>Type</th><th>Garment quantity</th><th>Loss (%)</th><th>Cons</th><th>Yds</th></tr></thead><tbody>${[...Array(14).keys()].map(j=>{const k=j%7,b=j<7,e=x&&x.T&&x.T[j];return`<tr data-j="${j}"${goneW(FBC[k])?' style="display:none"':''}><td class="g">${esc(FBC[k])} · ${b?'BODY':'RIB'}</td>${ip('tq',e?e[0]:'')}${ip('tl',e?+((e[1]-1)*100).toFixed(4):b?1.5:2)}${ip('tc',e?e[2]:'')}<td class="kg">-</td></tr>`}).join('')}</tbody>`;
  $('#df').innerHTML=`${x?'':'<label>Add to<select id="ft"><option value="O">Order</option><option value="D">Deduct</option></select></label>'}<h3 class="fg">AX</h3><div class="ff"><label>Style #<input id="f1" value="${x?esc(x.n):''}"></label><label>Sales #<input id="f2" value="${x?esc(x.s):''}"></label><label>Date<input id="f3" type="date" value="${x?esc(x.d):new Date().toISOString().slice(0,10)}"></label></div>
  <h3 class="fg">Detail</h3><div class="pod tw"><table>${body}</table></div><p id="ae" role="alert" style="color:var(--bad);margin:10px 0 0;min-height:1.4em"></p>
  <div class="fa">${x?'<button class="btn" id="fd" type="button" style="color:var(--bad)">Delete PO</button>':''}<span style="flex:1"></span><button class="btn" id="fc" type="button">Cancel</button><button class="btn p" id="fs" type="button">${x?'Save changes':'Add PO'}</button></div>`;
@@ -885,7 +885,7 @@ function pView(i){const x=i==null?null:SPD[i],nm=PCL.flatMap(([g,l])=>l.map(y=>g
  $('#df').onclick=null;$('#df').oninput=null;$('#dg').className='wide';$('#dt').textContent=x?x.d+' · '+x.b:'Add price';
  $('#df').innerHTML=`<h3 class="fg">Information</h3><div class="ff"><label>Date<input id="s1" type="date" value="${x?esc(x.d):new Date().toISOString().slice(0,10)}"></label><label>Bale<input id="s2" type="number" min="0" step="any" value="${x?esc(x.b):''}"></label></div>
  <h3 class="fg">Sheet image</h3><div id="pim" class="ff" style="align-items:center"></div>
- <h3 class="fg">Price</h3><div class="pod tw"><table><thead><tr><th>Type</th><th>USVN</th><th>CBUS</th></tr></thead><tbody>${nm.map((n,j)=>`<tr${is54(n)?' style="display:none"':''}><td class="g">${esc(n)}</td>${ip('pu',x&&x.u[j])}${ip('pc',x&&x.c[j])}</tr>`).join('')}</tbody></table></div>
+ <h3 class="fg">Price</h3><div class="pod tw"><table><thead><tr><th>Type</th><th>USVN</th><th>CBUS</th></tr></thead><tbody>${nm.map((n,j)=>`<tr${isGone(n)?' style="display:none"':''}><td class="g">${esc(n)}</td>${ip('pu',x&&x.u[j])}${ip('pc',x&&x.c[j])}</tr>`).join('')}</tbody></table></div>
  <p id="ae" role="alert" style="color:var(--bad);margin:10px 0 0;min-height:1.4em"></p>
  <div class="fa">${x?'<button class="btn" id="fd" type="button" style="color:var(--bad)">Delete</button>':''}<span style="flex:1"></span><button class="btn" id="fc" type="button">Cancel</button><button class="btn p" id="fs" type="button">${x?'Save changes':'Add price'}</button></div>`;
  $('#fc').onclick=()=>$('#dg').close();
@@ -945,18 +945,20 @@ FW={'F055 Summary':{from:'H038'},'F060 Summary':{from:'H051'}},fwTab={};
 /* 27FW = 27SS layout without colour #54 (D) */
 const RE54=/(^|[^\d.,])54(?![\d"”'.,])/,FWCOPY=['Price','Dashboard','Color Breakdown','Order Status','Color Greige','Fabric Balance'];
 const is54=t=>season=='27FW'&&(RE54.test(t)||/^HTR LIKE( · |$)/.test(t));
+/* 27FW no longer uses White 01 58" and 63": hidden in the UI only, data positions are unchanged */
+const goneW=t=>season=='27FW'&&/(58|63)\s*(["”″]|'')/.test(t),isGone=t=>is54(t)||goneW(t),hideW=(t,h)=>goneW(t)?h.replace(/<tr /g,'<tr style="display:none" '):h;
 const seasonBar=()=>`<div style="display:flex;gap:6px;padding:0 4px 8px">${['27SS','27FW'].map(x=>`<button type="button" class="btn${x==season?' p':''}" style="flex:1" aria-pressed="${x==season}" data-season="${x}">${x}</button>`).join('')}</div>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-season]');if(!b||b.dataset.season==season)return;setSeason(b.dataset.season)});
 function fwCols(cfg,tab){const d=DATA[cfg.from+' Summary::'+tab];
- return(d?d.cols:[]).map(c=>c[0]).filter(n=>cfg.from!='H051'||!(RE54.test(n)||/^HTR LIKE( · |$)/.test(n)))}
+ return(d?d.cols:[]).map(c=>c[0]).filter(n=>!goneW(n)).filter(n=>cfg.from!='H051'||!(RE54.test(n)||/^HTR LIKE( · |$)/.test(n)))}
 function fwStrip(v){
  v.querySelectorAll('table').forEach(t=>{const used=[],info=[],gone=new Set();
   [...t.rows].forEach((tr,y)=>{let x=0;used[y]=used[y]||[];[...tr.cells].forEach(c=>{while(used[y][x])x++;info.push([c,x,c.colSpan]);
-   if(c.parentNode.parentNode.tagName=='THEAD'&&(RE54.test(c.textContent)||c.textContent.trim().toUpperCase()=='HTR LIKE'))for(let i=0;i<c.colSpan;i++)gone.add(x+i);
+   if(c.parentNode.parentNode.tagName=='THEAD'&&(RE54.test(c.textContent)||goneW(c.textContent)||c.textContent.trim().toUpperCase()=='HTR LIKE'))for(let i=0;i<c.colSpan;i++)gone.add(x+i);
    for(let j=0;j<c.rowSpan;j++){used[y+j]=used[y+j]||[];for(let i=0;i<c.colSpan;i++)used[y+j][x+i]=1}x+=c.colSpan})});
-  info.forEach(([c,x,w])=>{let n=0;for(let i=0;i<w;i++)if(gone.has(x+i))n++;if(n==w)c.remove();else if(n)c.colSpan=w-n});
-  t.querySelectorAll('tbody tr').forEach(tr=>{if(tr.cells[0]&&RE54.test(tr.cells[0].textContent))tr.remove()})});
- v.querySelectorAll('.rw,.rb').forEach(r=>{if(RE54.test(r.firstElementChild.textContent))r.remove()})}
+  info.forEach(([c,x,w])=>{let n=0;for(let i=0;i<w;i++)if(gone.has(x+i))n++;if(n==w){if(c.classList.contains('gl')&&c.nextElementSibling)c.nextElementSibling.classList.add('gl');c.remove()}else if(n)c.colSpan=w-n});
+  t.querySelectorAll('tbody tr').forEach(tr=>{if(tr.cells[0]&&(RE54.test(tr.cells[0].textContent)||goneW(tr.cells[0].textContent)))tr.remove()})});
+ v.querySelectorAll('.rw,.rb').forEach(r=>{if(RE54.test(r.firstElementChild.textContent)||goneW(r.firstElementChild.textContent))r.remove()})}
 function fwName(el){el.querySelectorAll('option:not([value])').forEach(o=>o.value=o.textContent);const M={F064:'H038',H038:'F055',H051:'F060','26FW':'27SS','27SS':'27FW'},w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())n.nodeValue=n.nodeValue.replace(/F064|H038|H051|26FW|27SS/gi,m=>M[m.toUpperCase()])}
 /* applied on every redraw, including the ones that skip render() */
 function fwApply(){if(season!='27FW')return;document.querySelectorAll('#nav a,#nav h4').forEach(fwName);if(page=='Home')return;const v=$('#v');if(FWCOPY.includes(page)||/ Summary$/.test(page))fwStrip(v);[v,$('#dg'),$('#pt'),$('#ps'),$('#act')].forEach(e=>e&&fwName(e))}
@@ -970,6 +972,23 @@ const PAGE_SUB={'Dashboard':'Fabric & order overview','Color Breakdown':'Quantit
 function pageSub(){return page=='Home'?'27SS & 27FW · Season overview':season+' season · '+(PAGE_SUB[page]||page)}
 function go(p){if(p[0]=='_')return;p=p.replace('F055','H038').replace('F060','H051');page=p;q=sf='';$('#nav').classList.remove('open');render()}
 /* ===== Router: choose the page to draw ===== */
+/* ===== Check data: scans the open season, changes nothing ===== */
+function checkData(){recalcAll();
+ const out=[],num=v=>+v||0,add=(...a)=>out.push(a),HID='Value in hidden 58"/63" column',TOT='Total does not match columns',NEG='Negative balance';
+ for(const[s,a,b,end,tots]of[['Order Status',4,20,21,[[21,[4,10,11,12,13,14,15,16,17,18,19,20],'TOTAL']]],['Color Greige',3,16,18,[[17,CGBODY,'TOTAL BODY'],[18,CGRIB,'TOTAL RIB']]]]){
+  const d=DATA[s];if(!d)continue;const nm=c=>d.cols[c]?d.cols[c][0]:'TOTAL';
+  d.rows.forEach(r=>{
+   if(r[1]!==''&&r[1]!=null){
+    for(let c=a;c<=b;c++)if(goneW(nm(c))&&num(r[c]))add(HID,s,r[1],nm(c),f(num(r[c])));
+    tots.forEach(([t,cs,l])=>{const x=cs.reduce((p,c)=>p+num(r[c]),0);if(Math.abs(x-num(r[t]))>1)add(TOT,s,r[1],l,f(num(r[t]))+' ≠ '+f(x))})}
+   else if(/^BALANCE/.test(r[0]))for(let c=a;c<=end;c++)if(num(r[c])<-1)add(NEG,s,r[0],nm(c),f(num(r[c])))})}
+ [['Order',FBO],['Deduct',FBX]].forEach(([t,L])=>L.forEach(x=>FBC.forEach((c,i)=>{if(!goneW(c))return;const v=[x.p,x.b,x.r].map(q=>num(q&&q[i]));if(v.some(Boolean))add(HID,'Fabric Balance · '+t,x.n,c,v.map(q=>f(q)).join(' / '))})));
+ const pn=PCL.flatMap(([g,l])=>l);
+ SPD.forEach(x=>pn.forEach((n,j)=>{if(goneW(n)&&(num(x.u[j])||num(x.c[j])))add(HID,'Price',x.d,n,num(x.u[j])+' / '+num(x.c[j]))}));
+ $('#df').onclick=null;$('#df').oninput=null;$('#dg').className='wide';$('#dt').textContent='Check data · '+season;
+ $('#df').innerHTML=(out.length?`<p><b>${out.length}</b> item(s) to review</p><div class="pod tw"><table><thead><tr><th>Issue</th><th>Sheet</th><th>Row</th><th>Column</th><th>Value</th></tr></thead><tbody>${out.map(r=>`<tr>${r.map(v=>`<td class="g">${esc(String(v))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p>No problems found.</p>')+'<div class="fa"><span style="flex:1"></span><button class="btn" id="fc" type="button">Close</button></div>';
+ $('#fc').onclick=()=>$('#dg').close();$('#dg').showModal()}
+document.addEventListener('click',e=>{if(e.target.closest('#ck'))checkData()});
 function render(){fwObs.disconnect();recalcAll();nav();{const xe=document.getElementById('xx');if(xe)xe.hidden=!(/ Summary$/.test(page)&&PG[page])}const a=$('#act');a.innerHTML='';
  if(page=='Home')home();else if(page=='Dashboard')dash();else if(CBP[page])cb();else if(page=='Fabric Balance')fb();else if(page=='Price')price();else if(page=='Order Status'||page=='Color Greige')gp();else if(page=='Shipment')shPage();else if(PG[page])sheet();else{$('#pt').textContent=page;$('#ps').textContent=pageSub();$('#v').innerHTML=`<div class="card empty"><h2>${page} is next in the port</h2><p>This page keeps the same data and actions as the Excel sheet. Layout follows the cards on Dashboard and Order Status.</p></div>`};fwApply();fwWatch()}
 const Y={"AD&EH":[0,0],"B&F":[0,0],"C&G":[0,0],"D (#54)":[0,0]},z=v=>v?f(v):'-';
@@ -1138,7 +1157,7 @@ function xlsxBuild(sheets){
 function exportExcel(){
  try{
   if(!/ Summary$/.test(page))return;
-  const ks=PG[page],sh=[['FBO',ks[0]],['TBO-PO',ks[1]]].filter(([n,k])=>DATA[k]).map(([n,k])=>{const d=DATA[k],v=d.cols.map((c,i)=>i).filter(i=>!is54(d.cols[i][0]));return{name:n,tbl:'tbl'+n.replace(/\W/g,'_'),d:{cols:v.map(i=>d.cols[i]),rows:d.rows.map(r=>v.map(i=>r[i]))}}});
+  const ks=PG[page],sh=[['FBO',ks[0]],['TBO-PO',ks[1]]].filter(([n,k])=>DATA[k]).map(([n,k])=>{const d=DATA[k],v=d.cols.map((c,i)=>i).filter(i=>!isGone(d.cols[i][0]));return{name:n,tbl:'tbl'+n.replace(/\W/g,'_'),d:{cols:v.map(i=>d.cols[i]),rows:d.rows.map(r=>v.map(i=>r[i]))}}});
   if(!sh.length)throw new Error('No data to export.');
   const d=new Date(),p=n=>String(n).padStart(2,'0'),a=document.createElement('a');
   a.href=URL.createObjectURL(xlsxBuild(sh));a.download=page.replace(/\W+/g,'-')+'-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.xlsx';
@@ -1159,7 +1178,7 @@ function fcols(){const d=DATA[tab],L=c=>nm(c).pop().trim().toUpperCase(),ix=t=>d
  const p=pick(tab);if(page=='Profit Card'){const t=d.cols.findIndex(c=>L(c)=='TBO');if(t>=0&&!p.includes(t))p.splice(1,0,t)}return p}
 function fbar(){const d=DATA[tab],s=fcols();$('#fb').innerHTML=s.length?`<div class="fbar">${s.map(i=>{const vs=[...new Set(d.rows.map(r=>r[i]).filter(x=>x!==''))].sort();return`<details class="sl" data-i="${i}"><summary>${esc(nm(d.cols[i]).pop())} <b>All</b></summary><div class="pop">${vs.length>12?'<input type="search" class="fq" placeholder="Search…" style="width:100%;margin-bottom:6px">':''}${vs.map(v=>`<label><input type="checkbox" value="${esc(v)}"> ${esc(v)}</label>`).join('')}</div></details>`}).join('')}<button class="btn" id="clr">Reset filters</button></div>`:''}
 function draw(){const d=DATA[tab],ix=flt(),n=ix.length,np=Math.ceil(n/50)||1;if(pg>=np)pg=np-1;const skip=/year|rev|no\.|%|\bid\b|rate|price|difficult|ppid|cmh|cmph/i;
- const nc=UP[page]||page=='Sub Contract'||page=='Post Process'?[]:d.kpi?d.kpi.filter(k=>!is54(k[1])).map(([i,l,c])=>[i,ix.reduce((s,r)=>s+[].concat(i).reduce((a,j)=>a+(+d.rows[r][j]||0),0),0),l,c]):d.cols.map((c,i)=>[i,c[1]=='n'&&!skip.test(c[0])?ix.reduce((s,r)=>s+(+d.rows[r][i]||0),0):0]).filter(x=>x[1]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,4);
+ const nc=UP[page]||page=='Sub Contract'||page=='Post Process'?[]:d.kpi?d.kpi.filter(k=>!isGone(k[1])).map(([i,l,c])=>[i,ix.reduce((s,r)=>s+[].concat(i).reduce((a,j)=>a+(+d.rows[r][j]||0),0),0),l,c]):d.cols.map((c,i)=>[i,c[1]=='n'&&!skip.test(c[0])?ix.reduce((s,r)=>s+(+d.rows[r][i]||0),0):0]).filter(x=>x[1]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,4);
  let h=!nc.length?'':`<div class="grid g4 kp">${nc.map(([i,v,l,cl])=>`<div class="card"${cl?` style="border-top:3px solid var(${cl})"`:''}><div class="l">${esc(l||nm(d.cols[i]).slice(-2).join(' · '))}</div><div class="n">${fx(v)}</div></div>`).join('')}</div>`;
  const bu=(()=>{const i=d.cols.findIndex(c=>nm(c).pop().trim().toLowerCase()=='business unit');return i>=0?i:d.cols.findIndex(c=>/business unit/i.test(c[0])&&!/global/i.test(c[0]))})();
   if(bu>=0&&d.reg!==false){const qi=d.qi!=null?d.qi:(()=>{const j=d.cols.findIndex(c=>c[1]=='n'&&/^order qty/i.test(nm(c).pop().trim()));return j>=0?j:d.cols.findIndex(c=>c[1]=='n'&&/qty|quantity/i.test(c[0]))})(),m={};ix.forEach(r=>{const x=d.rows[r];if(x[bu]==='')return;const k=cc(x[bu]);m[k]=(m[k]||0)+(qi>=0?+x[qi]||0:1)});
@@ -1258,7 +1277,7 @@ function addSC(){const key=tab,sh=key.slice(-4),d=DATA[key],G={},V={},M={};d.col
   d.rows.push(...rows.reverse());syncSum();$('#dg').close();so=null;pg=0;sheet();$('#ps').textContent='Added '+rows.length+' PO to '+v(0)};
  $('#dg').showModal();$('#s0').focus()}
 function edit(r){if(r==null&&/ Summary$/.test(page))return addSum();if(r==null&&page=='Sub Contract')return addSC();if(r==null&&page=='Profit Card')return addPC();const d=DATA[tab],x=r==null?d.cols.map(()=>''):d.rows[r];$('#dg').className='wide';const lk=/ Summary$/.test(page),ro=lk&&/::FBO$/.test(tab),can=c=>!lk||(!ro&&(c[0]=='AX · STYLE #'||c[0]=='AX · SALES #'));$('#dt').textContent=r==null?'Add row':(ro?'View row ':'Edit row ')+(lk?d.rows.length-r:r+1);
- let g='',h='';d.cols.forEach((c,i)=>{const p=nm(c),gr=p.slice(0,-1).join(' · '),l=p.pop();const x54=is54(c[0]);if(gr!=g&&!x54){g=gr;h+=`<h4 class="fg">${esc(g)}</h4>`}h+=`<label${x54?' style="display:none"':''}>${esc(l)}<input data-c="${i}" type="${c[1]=='n'?'number':'text'}" step="any" value="${esc(x[i])}"${can(c)?'':' readonly tabindex="-1"'}></label>`});
+ let g='',h='';d.cols.forEach((c,i)=>{const p=nm(c),gr=p.slice(0,-1).join(' · '),l=p.pop();const x54=isGone(c[0]);if(gr!=g&&!x54){g=gr;h+=`<h4 class="fg">${esc(g)}</h4>`}h+=`<label${x54?' style="display:none"':''}>${esc(l)}<input data-c="${i}" type="${c[1]=='n'?'number':'text'}" step="any" value="${esc(x[i])}"${can(c)?'':' readonly tabindex="-1"'}></label>`});
  $('#df').innerHTML=`<div class="ff">${h}</div><div class="fa">${r!=null?'<button class="btn" id="fd" style="color:var(--bad)">Delete row</button>':''}<span style="flex:1"></span><button class="btn" id="fc">${ro?'Close':'Cancel'}</button>${ro?'':'<button class="btn p" id="fs">Save changes</button>'}</div>`;
  $('#fc').onclick=()=>$('#dg').close();
  if(r!=null)$('#fd').onclick=e=>{if(!e.target.dataset.s){e.target.dataset.s=1;e.target.textContent='Confirm delete';return}if(page=='Profit Card')pcDrop(tab,x[1]);d.rows.splice(r,1);syncSum();$('#dg').close();fbar();draw()};
